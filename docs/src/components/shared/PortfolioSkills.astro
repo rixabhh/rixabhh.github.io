@@ -1,0 +1,209 @@
+---
+import { asset } from '../../lib/paths';
+
+interface Props {
+  standalone?: boolean;
+}
+
+const { standalone = false } = Astro.props;
+const GroupHeading = standalone ? 'h2' : 'h3';
+const ToolHeading = standalone ? 'h3' : 'h4';
+
+const skills = [
+  {
+    title: 'Product discovery and delivery',
+    items: [
+      'Discovery, requirements gathering and analysis, and competitive research',
+      'PRDs, technical specifications, user stories, and acceptance criteria',
+      'Roadmaps, prioritization, backlog grooming, and sprint planning',
+      'Stakeholder alignment, prototyping, usability reviews, and UAT',
+      'Release planning, rollout, onboarding, and go-to-market',
+    ],
+  },
+  {
+    title: 'AI products and evaluation',
+    items: [
+      'AI prototyping, conversational AI, agent workflows, and human escalation',
+      'Multi-provider LLM integrations, prompt design, and A/B testing',
+      'AI evals, labeled test sets, scoring rubrics, and LLM-as-judge',
+      'Tool calling, RAG, embeddings, and vector search',
+      'Guardrails, observability, and quality, latency, and cost trade-offs',
+    ],
+  },
+  {
+    title: 'Platform and integrations',
+    items: [
+      'REST APIs, API contracts, webhooks, and authentication',
+      'Internal platform design, multi-tenant SaaS, and role-based access',
+      'Workflow automation, state-machine design, and exception handling',
+      'Meta messaging, Shopify apps, and CRM automation',
+      'Platform compliance, developer app reviews, and approvals',
+      'Production QA and end-to-end integration rollout',
+      'Browser-local processing, serverless workflows, and CI/CD',
+    ],
+  },
+  {
+    title: 'Product analytics',
+    items: [
+      'KPI design, experimentation, funnel analysis, and conversion optimization',
+      'Event instrumentation, attribution, and identity resolution',
+      'Data validation, ETL, and reporting dashboards',
+      'SQL, spreadsheets, and Python analysis',
+    ],
+  },
+];
+
+const toolGroups: { title: string; tools: [name: string, logo?: string][] }[] = [
+  {
+    title: 'Planning and design',
+    tools: [
+      ['Jira', 'jira'], ['Linear', 'linear'], ['Figma', 'figma'],
+      ['Notion', 'notion'], ['GitHub Projects', 'github'],
+    ],
+  },
+  {
+    title: 'AI and model providers',
+    tools: [
+      ['OpenAI & Codex', 'openai'], ['Claude Code', 'claude'], ['Gemini', 'googlegemini'],
+      ['Groq'], ['OpenRouter', 'openrouter'],
+    ],
+  },
+  {
+    title: 'Platforms and APIs',
+    tools: [
+      ['Meta Graph API', 'meta'], ['WhatsApp Business', 'whatsapp'], ['Shopify', 'shopify'],
+      ['Zoho CRM & Deluge', 'zoho'], ['Cloudflare Workers, Pages & KV', 'cloudflare'],
+      ['Postman', 'postman'], ['MSG91', 'msg91'], ['Kaleyra'], ['Delhivery'],
+    ],
+  },
+  {
+    title: 'Data and analytics',
+    tools: [
+      ['Excel'], ['Power BI', 'powerbi'], ['Tableau'],
+      ['Metabase', 'metabase'], ['Google Analytics', 'googleanalytics'], ['MySQL', 'mysql'],
+      ['Python', 'python'], ['pandas', 'pandas'], ['NumPy', 'numpy'],
+    ],
+  },
+  {
+    title: 'Engineering',
+    tools: [
+      ['GitHub', 'github'], ['GitHub Actions', 'githubactions'], ['Docker', 'docker'],
+      ['TypeScript', 'typescript'], ['JavaScript', 'javascript'], ['HTML', 'html5'], ['CSS', 'css'],
+      ['React', 'react'], ['Vite', 'vite'], ['Svelte', 'svelte'], ['Astro', 'astro'],
+      ['Rust', 'rust'], ['Tauri', 'tauri'], ['Flask', 'flask'],
+    ],
+  },
+];
+---
+
+<div class="portfolio-skills">
+  <div class="skill-grid">
+    {skills.map(({ title, items }) => (
+      <section class="skill-group">
+        <GroupHeading>{title}</GroupHeading>
+        <ul>
+          {items.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <GroupHeading class="toolkit-title">Tools</GroupHeading>
+  <div class="tool-grid">
+    {toolGroups.map(({ title, tools }) => (
+      <section class="tool-group">
+        <ToolHeading>{title}</ToolHeading>
+        <ul role="list" class="tool-list">
+          {tools.map(([name, logo]) => (
+            <li class="tool">
+              {logo && <img src={asset(`/tools/${logo}.svg`)} alt="" width="24" height="24" loading="lazy" decoding="async" />}
+              <span>{name}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .portfolio-skills {
+    margin-block-start: clamp(1.4rem, 4vw, 3rem);
+    color: var(--color-text-primary);
+  }
+
+  .skill-grid, .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: .8rem;
+  }
+
+  .skill-group, .tool-group {
+    min-inline-size: 0;
+    padding: clamp(.9rem, 2vw, 1.25rem);
+    border: 1px solid var(--color-border);
+    border-radius: .625rem;
+    background: var(--color-surface);
+  }
+
+  .skill-group :is(h2, h3), .tool-group :is(h3, h4) {
+    margin: 0 0 .6rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .skill-group ul {
+    display: grid;
+    gap: .35rem;
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    list-style: disc;
+    color: var(--color-text-secondary);
+    font-size: .9rem;
+    line-height: 1.52;
+  }
+
+  .skill-group li::marker {
+    color: var(--color-accent);
+  }
+
+  .toolkit-title {
+    margin: clamp(1.35rem, 3vw, 2.25rem) 0 .65rem;
+    font-family: var(--mgn-display, var(--font-display));
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .tool-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tool {
+    display: inline-flex;
+    max-inline-size: 100%;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .6rem .25rem .35rem;
+    border: 1px solid var(--color-border);
+    border-radius: .4rem;
+    font-size: .82rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .tool img {
+    flex: 0 0 1.5rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: .18rem;
+    object-fit: contain;
+    border-radius: .25rem;
+    background: #fff;
+  }
+</style>

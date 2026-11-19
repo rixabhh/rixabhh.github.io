@@ -4,10 +4,11 @@ import PortfolioFolio, { type MgnProject } from '../components/folio/PortfolioFo
 import Button from '../components/shared/Button.astro';
 import ContributionCalendar from '../components/shared/ContributionCalendar.astro';
 import Icon from '../components/shared/Icon.astro';
+import PortfolioSkills from '../components/shared/PortfolioSkills.astro';
 import Preferences from '../components/shared/Preferences.astro';
 import WorkCard from '../components/shared/WorkCard.astro';
 import { projects, site, workItems } from '../data/site';
-import { asset } from '../lib/paths';
+import { asset, withBase } from '../lib/paths';
 import '../styles/folio-fonts.css';
 
 const selected = workItems.slice(0, 3);
@@ -79,26 +80,9 @@ const builds: MgnProject[] = [
       circled: true,
     }]}
     cvUrl={site.links.resume}
-    cvNote="Open my résumé"
     resumeQrSrc={asset('/images/resume-qr.png')}
     languages={[]}
-    tools={[
-      { name: 'Linear', mark: 'Ln', bg: '#34314b', fg: '#fff', note: 'Roadmap, scope, and releases' },
-      { name: 'Figma', mark: 'figma', bg: '#242426', fg: '#fff', note: 'Prototypes and workflow reviews' },
-      { name: 'Meta Graph API', mark: 'M', bg: '#174576', fg: '#fff', note: 'Messaging integrations and reviews' },
-      { name: 'Shopify', mark: 'S', bg: '#345449', fg: '#fff', note: 'Authentication and discount app lifecycle' },
-      { name: 'SQL', mark: 'SQL', bg: '#533c33', fg: '#fff', note: 'Reporting and data validation' },
-    ]}
-    toolNote="From discovery to rollout"
-    skillsIntro="I work with engineering, design, and operations to scope releases, define what success looks like, and follow features into production."
-    skills={[
-      'Requirements gathering and analysis', 'PRDs and technical specs', 'Roadmap and prioritization',
-      'Stakeholder alignment', 'Prototyping', 'Onboarding and rollout', 'Platform compliance',
-      'API and webhook integrations', 'AI agent workflows', 'Prompt testing and LLM evaluation',
-      'Product analytics', 'Event tracking and attribution',
-    ]}
-    books={[]}
-    projectsNote="Products I designed, built, and shipped"
+    projectsNote="Independent projects I designed, built, and shipped"
     projects={builds}
     factsTitle="How I work"
     factsNote="The details that matter in delivery"
@@ -107,18 +91,24 @@ const builds: MgnProject[] = [
       { doodle: 'pencil', text: 'Prototype what happens when the usual flow fails.' },
       { doodle: 'book', text: 'Set scoring criteria before comparing model outputs.' },
     ]}
-    thanks="Thank you"
+    thanks="Connect"
     email={site.email}
     links={[
+      { label: 'Book a call', href: site.links.booking, primary: true },
+      { label: 'Contact details', href: withBase('/contact/') },
       { label: 'LinkedIn', href: site.links.linkedin },
       { label: 'GitHub', href: site.links.github },
+      { label: 'X', href: site.links.x },
       { label: 'Résumé', href: site.links.resume },
     ]}
-    letter="I’d love to talk about technical product management, AI workflows, or anything you saw in the case studies. You can reach me by email or on LinkedIn."
+    letter={`I’m open to associate, technical, and AI product management roles, plus freelance work on B2B SaaS and AI products.
+
+I also offer portfolio reviews, job-search guidance, and mock interviews for students and early-career professionals.`}
     sections={['cover', 'hello', 'education', 'skills', 'projects', 'cases', 'facts', 'thanks']}
     fonts={{ href: null }}
   >
     <Preferences slot="preferences" />
+    <div slot="skills-content"><PortfolioSkills /></div>
     <div slot="work" class="folio-work">
       <ul role="list" class="folio-work-grid">
         {selected.map((item) => (

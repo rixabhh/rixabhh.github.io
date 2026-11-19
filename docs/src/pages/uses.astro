@@ -1,61 +1,12 @@
 ---
 import Layout from '../components/layout/Layout.astro';
 import PageHeader from '../components/shared/PageHeader.astro';
-import { usesCategories } from '../data/site';
+import PortfolioSkills from '../components/shared/PortfolioSkills.astro';
 ---
 
-<Layout title="Uses | Rishabh Singh" description="Tools and workflows for product planning, AI development, integrations, and analytics.">
+<Layout title="Skills and tools | Rishabh Singh" description="Product management, AI, integrations, analytics, and the tools I use.">
   <section class="container-page page-shell">
-    <PageHeader
-      title="Uses"
-      description="Tools and workflows I use for product planning, AI development, integrations, and analytics."
-    />
-
-    <div class="grid-uses uses-list">
-      {usesCategories.map((category) => (
-        <section class="uses-card">
-          <h2>{category.title}</h2>
-          <ul class="uses-items" role="list">
-            {category.items.map((item) => <li>{item}</li>)}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <PageHeader title="Skills and tools" description="How I plan, build, and measure product work." />
+    <PortfolioSkills standalone />
   </section>
 </Layout>
-
-<style>
-  .uses-list {
-    margin-top: 2rem;
-  }
-
-  .uses-card {
-    min-width: 0;
-    padding: clamp(1rem, 3vw, 1.75rem);
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-surface);
-  }
-
-  .uses-card h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .uses-items {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0;
-    padding-inline-start: 1.2rem;
-    list-style: disc;
-    color: var(--color-text-secondary);
-    line-height: 1.55;
-    overflow-wrap: anywhere;
-  }
-
-  .uses-items li::marker {
-    color: var(--color-accent);
-  }
-</style>

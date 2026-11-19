@@ -10,6 +10,7 @@ export const site = {
     x: 'https://x.com/rixabhh',
     github: 'https://github.com/rixabhh',
     resume: 'https://drive.google.com/file/d/1BkGt-pKW2ul_CN8VJvTmEt4ZycwVoEkV/view',
+    booking: 'https://cal.com/rixabhh/connect',
   },
 } as const;
 
@@ -93,11 +94,4 @@ export const projects = [
     tags: ['Browser-local processing', 'LLMs'],
     href: 'https://github.com/rixabhh/TheAlgorithm',
   },
-];
-
-export const usesCategories = [
-  { title: 'Product', items: ['Discovery and requirements analysis', 'PRDs and technical specifications', 'Roadmap and release planning in Linear', 'Prototyping and onboarding'] },
-  { title: 'AI', items: ['Agent workflows and human escalation', 'Multi-provider LLM integration', 'Prompt design and A/B testing', 'Scoring and evaluation criteria'] },
-  { title: 'Integrations', items: ['REST APIs and webhooks', 'Meta Graph API and Shopify', 'Zoho Deluge and Cloudflare Workers', 'Production QA and platform reviews'] },
-  { title: 'Data', items: ['SQL and Python', 'Product metrics and event tracking', 'Attribution and identity resolution'] },
 ];

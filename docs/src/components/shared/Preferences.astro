@@ -9,27 +9,13 @@ import Icon from './Icon.astro';
     aria-label="Dark theme"
     aria-pressed="false"
     data-theme-toggle
-    data-interaction-sound
     hidden
   >
     <Icon name="lightbulb" size={21} />
   </button>
-  <button
-    type="button"
-    class="preference-button"
-    aria-label="Sound effects"
-    aria-pressed="false"
-    data-sound-toggle
-    hidden
-  >
-    <Icon name="speaker-off" size={20} class="sound-off" />
-    <Icon name="speaker-on" size={20} class="sound-on" />
-  </button>
 </div>
 
 <script>
-  import '../../scripts/sound.ts';
-
   const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 
   if (toggle) {
@@ -114,11 +100,6 @@ import Icon from './Icon.astro';
   .preference-button:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-  }
-
-  .preference-button[aria-pressed='true'] > :global(.sound-off),
-  .preference-button[aria-pressed='false'] > :global(.sound-on) {
-    display: none;
   }
 
   /* Lightbulb state cue adapted from Le Thanh's Theme toggle buttons on 21st. */

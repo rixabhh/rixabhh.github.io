@@ -21,7 +21,7 @@ const filters = [
 
     <div class="work-filters" role="group" aria-label="Filter case studies" data-work-filters hidden>
       {filters.map(({ value, label }) => (
-        <button type="button" data-work-filter={value} data-interaction-sound aria-pressed={value === 'all'}>{label}</button>
+        <button type="button" data-work-filter={value} aria-pressed={value === 'all'}>{label}</button>
       ))}
     </div>
     <p role="status" class="filter-status" data-filter-status></p>

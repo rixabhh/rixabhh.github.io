@@ -3,53 +3,152 @@ import Layout from '../components/layout/Layout.astro';
 import PageHeader from '../components/shared/PageHeader.astro';
 import Icon from '../components/shared/Icon.astro';
 import { site } from '../data/site';
+
+const channels = [
+  { name: 'Email', detail: site.email, href: `mailto:${site.email}`, icon: 'mail', id: 'contact-email-link' },
+  { name: 'LinkedIn', detail: 'linkedin.com/in/rishabbh', href: site.links.linkedin, icon: 'linkedin', id: 'contact-linkedin-link' },
+  { name: 'GitHub', detail: 'github.com/rixabhh', href: site.links.github, icon: 'github', id: 'contact-github-link' },
+  { name: 'X', detail: '@rixabhh', href: site.links.x, icon: 'x', id: 'contact-x-link' },
+];
+
+const opportunities = [
+  { title: 'Associate Product Manager and Product Manager roles', detail: 'Technical product management, AI, and B2B SaaS in India or internationally', icon: 'briefcase' },
+  { title: 'Freelance product consulting', detail: 'B2B SaaS and AI product strategy', icon: 'users' },
+  { title: 'Early-career mentorship', detail: 'CS students and professionals exploring product, AI, analytics, or consulting', icon: 'graduation-cap' },
+];
+
+const bookingEmbed = new URL(site.links.booking);
+bookingEmbed.hostname = 'app.cal.com';
+bookingEmbed.search = new URLSearchParams({
+  embed: 'connect',
+  embedType: 'inline',
+  layout: 'month_view',
+  useSlotsViewOnSmallScreen: 'true',
+}).toString();
 ---
 
 <Layout
-  title="Contact | Rishabh Singh"
-  description="Contact Rishabh Singh about technical product management, AI, and B2B SaaS roles."
+  title={`Connect | ${site.name}`}
+  description="Get in touch with Rishabh Singh about product roles, consulting, or mentorship. Book an introductory call or send an email."
 >
-  <section class="container-page page-shell">
+  <div class="container-page page-shell">
     <PageHeader
-      title="Contact"
-      description="I’m open to technical product management, AI product, and B2B SaaS roles."
+      title="Connect"
+      description="Get in touch about product roles, freelance consulting, or early-career mentorship."
     />
 
-    <ul class="contact-links" role="list">
-      <li>
-        <a class="contact-link" href={`mailto:${site.email}`} id="contact-email-link">
-          <span>
-            <strong>Email</strong>
-            <span class="contact-detail">{site.email}</span>
-          </span>
-          <Icon name="mail" size={20} />
+    <div class="connect-grid">
+      <section class="connect-section" aria-labelledby="contact-details">
+        <h2 id="contact-details">Contact details</h2>
+        <ul class="contact-links" role="list">
+          {channels.map(({ name, detail, href, icon, id }) => (
+            <li>
+              <a class="contact-link" href={href} id={id}>
+                <span>
+                  <strong>{name}</strong>
+                  <span class="contact-detail">{detail}</span>
+                </span>
+                <Icon name={icon} size={20} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="connect-link" href={site.links.resume} id="contact-resume-download">
+          View my résumé <Icon name="arrow-up-right" size={16} />
         </a>
-      </li>
-      <li>
-        <a class="contact-link" href={site.links.linkedin} id="contact-linkedin-link">
-          <span>
-            <strong>LinkedIn</strong>
-            <span class="contact-detail">linkedin.com/in/rishabbh</span>
-          </span>
-          <Icon name="linkedin" size={20} />
-        </a>
-      </li>
-    </ul>
+      </section>
 
-    <div class="contact-options">
-      <a href={site.links.resume} target="_blank" rel="noreferrer" id="contact-resume-download">View resume (PDF)</a>
-      <a href="https://cal.com/rixabhh/connect">Schedule a call on Cal.com</a>
+      <section class="booking-card" id="booking" aria-labelledby="booking-title" tabindex="-1">
+        <h2 id="booking-title">Book a call</h2>
+        <p class="text-body">Choose 30, 45, or 60 minutes on Google Meet.</p>
+        <a class="connect-link" href={site.links.booking} id="contact-booking-link">
+          Book on Cal.com <Icon name="arrow-up-right" size={16} />
+        </a>
+        <details data-booking-calendar hidden>
+          <summary>
+            <span class="booking-closed-label">Show available times here</span>
+            <span class="booking-open-label">Hide booking calendar</span>
+          </summary>
+          <template>
+            <iframe
+              src={bookingEmbed.href}
+              title="Cal.com booking calendar for Rishabh Singh"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            ></iframe>
+          </template>
+        </details>
+      </section>
+
+      <section class="connect-section" aria-labelledby="connect-opportunities">
+        <h2 id="connect-opportunities">What I’m open to</h2>
+        <ul class="opportunity-list" role="list">
+          {opportunities.map(({ title, detail, icon }) => (
+            <li>
+              <Icon name={icon} size={20} />
+              <div>
+                <strong>{title}</strong>
+                <p class="text-body">{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="connect-section" aria-labelledby="connect-mentorship">
+        <h2 id="connect-mentorship">Mentorship</h2>
+        <p class="text-body">
+          I help CS students and early-career professionals plan their next steps, review portfolios, prepare for interviews, and build a job search strategy. The introductory call is free.
+        </p>
+        <a class="connect-link" href="#booking">Find a time to talk <Icon name="arrow-right" size={16} /></a>
+      </section>
     </div>
-  </section>
+  </div>
 </Layout>
 
+<script>
+  const disclosure = document.querySelector<HTMLDetailsElement>('[data-booking-calendar]');
+  const calendar = disclosure?.querySelector('template');
+
+  if (disclosure && calendar) {
+    disclosure.addEventListener('toggle', () => {
+      if (disclosure.open && calendar.isConnected) {
+        calendar.replaceWith(calendar.content);
+      }
+    });
+    disclosure.hidden = false;
+  }
+</script>
+
 <style>
-  .contact-links {
+  .connect-grid {
+    display: grid;
+    gap: 2rem clamp(1.5rem, 5vw, 4rem);
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .connect-section,
+  .booking-card {
+    min-inline-size: 0;
+  }
+
+  .connect-section h2,
+  .booking-card h2 {
+    margin: 0 0 0.75rem;
+    font: 400 clamp(1.65rem, 3vw, 2.3rem)/1.08 var(--font-display);
+  }
+
+  .connect-section p,
+  .booking-card p {
+    margin: 0;
+  }
+
+  .contact-links,
+  .opportunity-list {
     display: grid;
     gap: 0.75rem;
-    max-width: 44rem;
-    margin: 2rem 0 0;
     padding: 0;
+    margin: 0;
     list-style: none;
   }
 
@@ -58,16 +157,15 @@ import { site } from '../data/site';
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.75rem;
-    min-block-size: 4.5rem;
-    padding: 0.9rem clamp(0.875rem, 3vw, 1.25rem);
+    min-block-size: 3.65rem;
+    padding: 0.55rem 0.85rem;
     border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     background: var(--color-surface);
-    color: var(--color-accent);
+    color: var(--color-accent-text);
   }
 
-  .contact-link:hover,
-  .contact-link:focus-visible {
+  .contact-link:is(:hover, :focus-visible) {
     border-color: var(--color-accent);
   }
 
@@ -79,34 +177,85 @@ import { site } from '../data/site';
   .contact-detail {
     display: block;
     color: var(--color-text-secondary);
-    font-size: 0.925rem;
+    font-size: 0.9rem;
     overflow-wrap: anywhere;
   }
 
-  .contact-link:hover .contact-detail {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .contact-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    margin-top: 0.875rem;
-  }
-
-  .contact-options a {
+  .connect-link {
     display: inline-flex;
     align-items: center;
+    gap: 0.375rem;
     min-block-size: 2.75rem;
-    color: var(--color-accent);
+    margin-top: 0.25rem;
+    color: var(--color-accent-text);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 
-  @media (min-width: 42rem) {
-    .contact-links {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .opportunity-list li {
+    display: grid;
+    align-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .opportunity-list :global(.icon) {
+    margin-top: 0.1rem;
+    color: var(--color-accent-text);
+  }
+
+  .booking-card {
+    align-self: start;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--color-border);
+    border-radius: 0.625rem;
+    background: var(--color-surface);
+  }
+
+  .booking-card details {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .booking-card summary {
+    min-block-size: 2.75rem;
+    padding-block: 0.65rem;
+    color: var(--color-accent-text);
+    cursor: pointer;
+  }
+
+  .booking-card details:not([open]) .booking-open-label,
+  .booking-card details[open] .booking-closed-label {
+    display: none;
+  }
+
+  .booking-card iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 39rem;
+    border: 0;
+    border-radius: 0.375rem;
+  }
+
+  @media (max-width: 36rem) {
+    .booking-card iframe {
+      inline-size: calc(100% + 2rem);
+      margin-inline: -1rem;
+    }
+  }
+
+  @media (min-width: 52rem) {
+    .connect-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-rows: repeat(3, max-content) 1fr;
+      row-gap: 1.75rem;
+    }
+
+    .connect-section { grid-column: 1; }
+
+    .booking-card {
+      grid-column: 2;
+      grid-row: 1 / -1;
     }
   }
 </style>
