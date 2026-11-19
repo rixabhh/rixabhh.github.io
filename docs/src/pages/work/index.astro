@@ -1,47 +1,111 @@
 ---
 import Layout from '../../components/layout/Layout.astro';
-import SectionLabel from '../../components/shared/SectionLabel.astro';
 import PageHeader from '../../components/shared/PageHeader.astro';
 import WorkCard from '../../components/shared/WorkCard.astro';
 import { workItems } from '../../data/site';
+
+const filters = [
+  { value: 'all', label: 'All work' },
+  { value: 'ai', label: 'AI & integrations' },
+  { value: 'delivery', label: 'Product delivery' },
+  { value: 'data', label: 'Data & analytics' },
+];
 ---
 
 <Layout
-  title="Work | Rishabh Singh"
-  description="Selected product work: AI automation, CX platforms, CRM systems, and conversion optimization."
+  title="Case studies | Rishabh Singh"
+  description="Product case studies on AI triage, platform integrations, mobile operations, and product analytics."
 >
-  <SectionLabel label="work" />
   <section class="container-page page-shell">
-    <PageHeader
-      label="Case studies"
-      title="Selected product work"
-      description="Product ownership across B2B SaaS platforms, AI automation, data systems, and customer experience, from spec to shipped impact."
-    />
+    <PageHeader title="Case studies" description="Projects I owned, decisions I made, and what changed after launch." />
 
-    <div class="work-list reveal" role="list">
-      {workItems.map((item, i) => (
-        <WorkCard
-          company={item.company}
-          title={item.title}
-          summary={item.summary}
-          impact={item.impact}
-          tags={item.tags}
-          index={i + 1}
-          href={`/work/${item.slug}`}
-        />
+    <div class="work-filters" role="group" aria-label="Filter case studies" data-work-filters hidden>
+      {filters.map(({ value, label }) => (
+        <button type="button" data-work-filter={value} data-interaction-sound aria-pressed={value === 'all'}>{label}</button>
       ))}
     </div>
+    <p role="status" class="filter-status" data-filter-status></p>
+
+    <ul class="grid-work work-list">
+      {workItems.map((item) => (
+        <li data-work-areas={item.areas.join(' ')}>
+          <WorkCard company={item.company} title={item.title} summary={item.summary} impact={item.impact}
+            href={'/work/' + item.slug + '/'} headingLevel={2} />
+        </li>
+      ))}
+    </ul>
   </section>
 </Layout>
 
-<style>
-  .work-list {
-    margin-top: 3rem;
-  }
+<script>
+  const controls = document.querySelector<HTMLElement>('[data-work-filters]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-work-areas]')];
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
 
-  @media (max-width: 600px) {
-    .work-list {
-      margin-top: 2rem;
+  if (controls && status) {
+    const buttons = [...controls.querySelectorAll<HTMLButtonElement>('[data-work-filter]')];
+    const selectedFromUrl = new URLSearchParams(location.search).get('area');
+    const initial = buttons.find((option) => option.dataset.workFilter === selectedFromUrl);
+    const applyFilter = (selected: string) => {
+      for (const option of buttons) {
+        option.setAttribute('aria-pressed', String(option.dataset.workFilter === selected));
+      }
+      let count = 0;
+      for (const item of items) {
+        item.hidden = selected !== 'all' && !item.dataset.workAreas?.split(' ').includes(selected);
+        if (!item.hidden) count += 1;
+      }
+      status.textContent = count === 1 ? '1 case study shown' : count + ' case studies shown';
+    };
+
+    applyFilter(initial?.dataset.workFilter ?? 'all');
+    controls.hidden = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const selected = button.dataset.workFilter ?? 'all';
+        applyFilter(selected);
+        const url = new URL(location.href);
+        if (selected === 'all') url.searchParams.delete('area');
+        else url.searchParams.set('area', selected);
+        history.replaceState(history.state, '', url);
+      });
     }
   }
+</script>
+
+<style>
+  .work-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.65rem; }
+  .work-filters[hidden] { display: none; }
+
+  .work-filters button {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.45rem;
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .work-filters button:hover { background: var(--color-bg-secondary); }
+  .work-filters button[aria-pressed='true'] {
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    font-weight: 650;
+  }
+
+  .filter-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .work-list { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+  .work-list > li { min-width: 0; }
+  .work-list > li[hidden] { display: none; }
 </style>

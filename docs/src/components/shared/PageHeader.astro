@@ -1,6 +1,6 @@
 ---
 interface Props {
-  label: string;
+  label?: string;
   title: string;
   description?: string;
 }
@@ -9,33 +9,28 @@ const { label, title, description } = Astro.props;
 ---
 
 <header class="page-header">
-  <p class="text-mono">{label}</p>
+  {label && <p class="text-mono page-header-label">{label}</p>}
   <h1 class="text-heading">{title}</h1>
   {description && <p class="text-body page-header-desc">{description}</p>}
 </header>
 
 <style>
   .page-header {
-    max-width: 42rem;
+    display: grid;
+    gap: .75rem;
+    max-width: 44rem;
   }
 
   .page-header h1 {
-    margin-top: 1rem;
+    text-wrap: balance;
+  }
+
+  .page-header-label,
+  .page-header-desc {
+    margin: 0;
   }
 
   .page-header-desc {
-    margin-top: 1.25rem;
-    max-width: 38rem;
-  }
-
-  @media (max-width: 600px) {
-    .page-header h1 {
-      font-size: clamp(1.5rem, 5vw, 2rem);
-    }
-
-    .page-header-desc {
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
+    max-width: 55ch;
   }
 </style>

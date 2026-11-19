@@ -1,0 +1,232 @@
+---
+import { loadContributionCalendar } from '../../lib/github-activity';
+
+interface Props {
+  login: string;
+}
+
+const { login } = Astro.props;
+const calendar = await loadContributionCalendar(login);
+const profile = `https://github.com/${encodeURIComponent(login)}`;
+const locale = 'en-IN';
+const formatMonth = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+const formatDate = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
+const weeks = calendar?.weeks ?? [];
+const days = weeks.flatMap(({ contributionDays }) => contributionDays).reverse();
+const monthLabels = weeks.map(({ contributionDays }) => {
+  const first = contributionDays.find(({ date }) => date.endsWith('-01'));
+  return first ? formatMonth.format(new Date(first.date)) : '';
+});
+const levels = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE'];
+---
+
+<div class="github-activity">
+  {calendar && (
+    <figure class="calendar">
+      <figcaption class="calendar-summary">
+        <strong>{calendar.totalContributions.toLocaleString(locale)}</strong> contributions in the past year
+      </figcaption>
+      <div class="calendar-scroll" role="group" aria-label="Scrollable contribution heatmap" tabindex="0">
+        <div class="calendar-grid" style={`--weeks: ${weeks.length}`} aria-hidden="true">
+          <div class="calendar-week calendar-axis">
+            <span style="grid-row: 3">Mon</span>
+            <span style="grid-row: 5">Wed</span>
+            <span style="grid-row: 7">Fri</span>
+          </div>
+          {weeks.map(({ contributionDays }, index) => (
+            <div class="calendar-week">
+              {monthLabels[index] && <span class="calendar-month">{monthLabels[index]}</span>}
+              {contributionDays.map(({ weekday, date, contributionCount, contributionLevel }) => (
+                <span
+                  class="calendar-day"
+                  data-level={contributionLevel}
+                  style={`grid-row: ${weekday + 2}`}
+                  title={`${formatDate.format(new Date(date))}: ${contributionCount} ${contributionCount === 1 ? 'contribution' : 'contributions'}`}
+                ></span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="calendar-legend" aria-hidden="true">
+        <span>Less</span>
+        {levels.map((level) => <span class="calendar-day" data-level={level}></span>)}
+        <span>More</span>
+      </div>
+      <details class="calendar-details">
+        <summary data-interaction-sound>View daily contribution counts</summary>
+        <div class="counts-scroll" role="group" aria-label="Scrollable daily contributions" tabindex="0">
+          <table>
+            <caption class="sr-only">Daily GitHub contribution counts, newest first</caption>
+            <thead><tr><th scope="col">Date</th><th scope="col">Contributions</th></tr></thead>
+            <tbody>
+              {days.map(({ date, contributionCount }) => (
+                <tr>
+                  <th scope="row"><time datetime={date}>{formatDate.format(new Date(date))}</time></th>
+                  <td>{contributionCount}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  )}
+  <a class="activity-link" href={profile}>View GitHub contributions</a>
+</div>
+
+<style>
+  .github-activity {
+    min-inline-size: 0;
+  }
+
+  .activity-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .calendar {
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border: 1px solid var(--color-border);
+    border-radius: .625rem;
+    background: var(--color-surface);
+  }
+
+  .calendar-summary {
+    margin-block-end: .8rem;
+    color: var(--color-text-secondary);
+  }
+
+  .calendar-summary strong {
+    color: var(--color-text-primary);
+  }
+
+  .calendar-scroll {
+    overflow-x: auto;
+    padding: .25rem .125rem .5rem;
+  }
+
+  .calendar-scroll:focus-visible,
+  .counts-scroll:focus-visible {
+    outline-offset: 1px;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: 2.1rem repeat(var(--weeks), minmax(0, 1fr));
+    column-gap: .18rem;
+    inline-size: max(100%, 40rem);
+    padding-inline-end: .35rem;
+  }
+
+  .calendar-week {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1.35rem repeat(7, 1fr);
+    row-gap: .18rem;
+    min-inline-size: 0;
+  }
+
+  .calendar-axis,
+  .calendar-month,
+  .calendar-legend {
+    color: var(--color-text-tertiary);
+    font-size: .72rem;
+  }
+
+  .calendar-axis span {
+    align-self: center;
+    line-height: 1;
+  }
+
+  .calendar-month {
+    grid-row: 1;
+    align-self: start;
+    white-space: nowrap;
+  }
+
+  .calendar-week:nth-last-child(-n + 2) .calendar-month {
+    justify-self: end;
+  }
+
+  .calendar-day {
+    aspect-ratio: 1;
+    inline-size: 100%;
+    min-inline-size: 0;
+    border-radius: .18rem;
+    background: var(--color-bg-secondary);
+  }
+
+  .calendar-day[data-level='FIRST_QUARTILE'] {
+    background: color-mix(in srgb, var(--color-accent) 34%, var(--color-surface));
+  }
+
+  .calendar-day[data-level='SECOND_QUARTILE'] {
+    background: color-mix(in srgb, var(--color-accent) 54%, var(--color-surface));
+  }
+
+  .calendar-day[data-level='THIRD_QUARTILE'] {
+    background: color-mix(in srgb, var(--color-accent) 75%, var(--color-surface));
+  }
+
+  .calendar-day[data-level='FOURTH_QUARTILE'] {
+    background: var(--color-accent);
+  }
+
+  .calendar-legend {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .3rem;
+    margin-block: .65rem .25rem;
+  }
+
+  .calendar-legend .calendar-day {
+    inline-size: .75rem;
+  }
+
+  .calendar-details summary {
+    width: fit-content;
+    min-block-size: 2.75rem;
+    padding-block: .6rem;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: .875rem;
+  }
+
+  .counts-scroll {
+    max-block-size: 19rem;
+    overflow: auto;
+  }
+
+  table {
+    width: 100%;
+    font-size: .875rem;
+  }
+
+  th, td {
+    padding: .5rem;
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+  }
+
+  thead {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--color-surface);
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  td:last-child,
+  th:last-child {
+    text-align: end;
+  }
+</style>

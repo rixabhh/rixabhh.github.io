@@ -1,221 +1,106 @@
 ---
-import Tag from './Tag.astro';
 import Icon from './Icon.astro';
+import { withBase } from '../../lib/paths';
 
 interface Props {
   company: string;
   title: string;
   summary: string;
   impact?: string;
-  tags?: readonly string[];
-  index?: number;
-  href?: string;
+  href: string;
+  headingLevel?: 2 | 3;
 }
 
-const { company, title, impact, tags = [], index, href } = Astro.props;
-const num = index ? String(index).padStart(2, '0') : undefined;
+const { company, title, summary, impact, href, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
 ---
 
-<article class="work-row">
-  <a class="work-row-link" href={href ?? '#'} aria-label={`View case study: ${title}`}>
-    {num && <span class="work-num" aria-hidden="true">{num}</span>}
-    <div class="work-center">
-      <div class="work-meta">
+<article class="work-card">
+  <a class="work-card-body" href={withBase(href)}>
+    <div class="work-header">
+      <div>
         <p class="text-mono work-company">{company}</p>
+        <Heading class="work-title">{title}</Heading>
       </div>
-      <h3 class="work-title">{title}</h3>
-      {tags.length > 0 && (
-        <div class="work-tags">
-          {tags.map((tag) => (
-            <Tag>{tag}</Tag>
-          ))}
-        </div>
-      )}
+      <Icon name="arrow-right" size={19} class="work-arrow" />
     </div>
-    <div class="work-right">
-      {impact && <p class="work-impact">{impact}</p>}
-      <span class="work-arrow" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
-    </div>
+    <p class="text-body work-summary">{summary}</p>
+    {impact && <p class="work-impact">{impact}</p>}
   </a>
 </article>
 
 <style>
-  .work-row {
-    border-top: 1px solid var(--color-border);
-  }
-
-  .work-row:last-child {
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .work-row-link {
+  .work-card {
     display: grid;
-    grid-template-columns: 3.5rem 1fr auto;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 1.75rem 0.5rem;
-    color: inherit;
-    text-decoration: none;
-    transition:
-      background-color 180ms ease,
-      padding-left 180ms ease;
-    border-radius: 0.25rem;
-    position: relative;
+    height: 100%;
+    min-width: 0;
   }
 
-  .work-row-link::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--color-accent);
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 220ms ease;
-    pointer-events: none;
-  }
-
-  .work-row:hover .work-row-link {
-    background: var(--color-bg-secondary);
-    padding-left: 1.25rem;
-  }
-
-  .work-row:hover .work-row-link::before {
-    transform: scaleY(1);
-  }
-
-  .work-row:hover .work-arrow {
-    transform: translateX(5px);
-    color: var(--color-accent);
-  }
-
-  /* Large index number */
-  .work-num {
-    font-family: 'Geist', system-ui, sans-serif;
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    user-select: none;
-    -webkit-text-stroke: 1px var(--color-border-strong);
-    color: transparent;
-    transition: -webkit-text-stroke-color 200ms ease;
-  }
-
-  .work-row:hover .work-num {
-    -webkit-text-stroke-color: var(--color-accent);
-  }
-
-  /* Center column */
-  .work-center {
+  .work-card-body {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: .75rem;
+    padding: clamp(1.1rem, 3vw, 1.6rem);
+    border: 1px solid var(--color-border);
+    border-radius: .625rem;
+    background: var(--color-surface);
+    overflow-wrap: anywhere;
   }
 
-  .work-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+  a.work-card-body:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .work-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .75rem;
   }
 
   .work-company {
-    margin: 0;
-    color: var(--color-text-tertiary);
+    margin: 0 0 .35rem;
   }
 
   .work-title {
-    color: var(--color-text-primary);
-    font-family: 'Geist', system-ui, sans-serif;
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
     margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 3vw, 2.05rem);
+    font-weight: 400;
+    line-height: 1.08;
   }
 
-  .work-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+  a.work-card-body:is(:hover, :focus-visible) .work-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
   }
 
-  /* Right column */
-  .work-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.5rem;
-    min-width: 10rem;
-    text-align: right;
+  .work-summary {
+    margin: 0;
   }
 
   .work-impact {
-    color: var(--color-text-secondary);
-    font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin: 0;
-    line-height: 1.5;
+    margin: auto 0 0;
+    padding-block-start: .25rem;
+    color: var(--color-accent-text);
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.45;
   }
 
-  .work-arrow {
-    color: var(--color-text-tertiary);
-    display: flex;
-    align-items: center;
-    transition:
-      transform 180ms ease,
-      color 180ms ease;
+  :global(.work-arrow) {
+    margin-top: .15rem;
+    color: var(--color-accent);
   }
 
-  /* Mobile: stack layout */
-  @media (max-width: 600px) {
-    .work-row {
-      overflow: hidden;
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(.work-arrow) {
+      transition: translate 160ms var(--ease-out);
     }
 
-    .work-row-link {
-      grid-template-columns: 2rem 1fr;
-      grid-template-rows: auto auto;
-      gap: 0.75rem;
-      padding: 1rem 0.25rem;
-    }
-
-    .work-row:hover .work-row-link {
-      padding-left: 0.5rem;
-    }
-
-    .work-num {
-      font-size: 1.5rem;
-      align-self: center;
-    }
-
-    .work-right {
-      grid-column: 2;
-      align-items: flex-start;
-      text-align: left;
-      min-width: unset;
-      flex-direction: row;
-      gap: 0.5rem;
-    }
-
-    .work-arrow {
-      display: none;
-    }
-
-    .work-num {
-      font-size: 1.5rem;
-    }
-
-    .work-title {
-      font-size: 1rem;
-    }
-
-    .work-impact {
-      font-size: 0.65rem;
+    a.work-card-body:is(:hover, :focus-visible) :global(.work-arrow) {
+      translate: .25rem 0;
     }
   }
 </style>

@@ -1,74 +1,65 @@
 ---
 import { site } from '../../data/site';
+import { withBase } from '../../lib/paths';
 import Icon from '../shared/Icon.astro';
+
+const usesHref = withBase('/uses');
+const isUsesPage = Astro.url.pathname.replace(/\/$/, '') === usesHref;
 ---
 
 <footer class="site-footer">
   <div class="container-page footer-inner">
     <p>{site.name} · {site.title}</p>
-    <div class="footer-links" aria-label="External links">
-      <a href={`mailto:${site.email}`}><Icon name="mail" size={14} /> Email</a>
-      <a href={site.links.linkedin} rel="noreferrer" target="_blank"><Icon name="linkedin" size={14} /> LinkedIn</a>
-      <a href={site.links.x} rel="noreferrer" target="_blank"><Icon name="x" size={14} /> X</a>
-      <a href={site.links.github} rel="noreferrer" target="_blank"><Icon name="github" size={14} /> GitHub</a>
-    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href={`mailto:${site.email}`}><Icon name="mail" size={15} /> Email</a>
+      <a href={site.links.linkedin}><Icon name="linkedin" size={15} /> LinkedIn</a>
+      <a href={site.links.github}><Icon name="github" size={15} /> GitHub</a>
+      <a href={site.links.x}><Icon name="x" size={15} /> X</a>
+      <a href={usesHref} aria-current={isUsesPage ? 'page' : undefined}>Uses</a>
+    </nav>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    border-top: 1px solid var(--color-border);
-    margin-top: 6rem;
-    padding: 2rem 0 calc(2rem + env(safe-area-inset-bottom, 0));
+    border-block-start: 1px solid var(--color-border);
+    margin-block-start: 3rem;
+    padding-block: 1.25rem;
   }
 
-  .footer-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--color-text-tertiary);
-    font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
+  .footer-inner,
   .footer-links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 1rem;
+    align-items: center;
+  }
+
+  .footer-inner {
+    justify-content: space-between;
+    gap: .25rem 1.25rem;
+    color: var(--color-text-secondary);
+    font-size: .875rem;
+  }
+
+  .footer-inner p {
+    margin: .5rem 0;
+  }
+
+  .footer-links {
+    gap: 0 1rem;
   }
 
   .footer-links a {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    min-height: 2.5rem;
-    padding: 0.25rem 0;
-    transition: color 160ms ease;
+    gap: .375rem;
+    min-block-size: 2.75rem;
   }
 
-  .footer-links a:hover {
-    color: var(--color-accent);
-  }
-
-  @media (max-width: 640px) {
-    .footer-inner {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .footer-links {
-      justify-content: flex-start;
-      gap: 0.5rem 1.25rem;
-    }
-
-    .footer-links a {
-      min-height: 2.75rem;
-      padding: 0.35rem 0;
-    }
+  .footer-links a:hover,
+  .footer-links a[aria-current='page'] {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-underline-offset: .2em;
   }
 </style>

@@ -1,178 +1,103 @@
 export const site = {
   name: 'Rishabh Singh',
-  title: 'AI & B2B SaaS PM',
-  tagline: 'I build AI products and B2B SaaS platforms that make them work.',
-  role: 'Assistant Product Manager at Amkette (EvoFox)',
-  bio: 'I sit at the intersection of product strategy and engineering execution, owning discovery, spec authoring, cross-functional delivery, and instrumentation. Currently at Amkette (EvoFox), I lead CRO strategy, build internal B2B SaaS platforms, and ship AI automation systems with measurable business impact.',
-  education: 'B.Tech CSE (Data Science) at SIET, graduating 2027',
+  title: 'Technical & AI Product Management',
+  tagline: 'I take AI workflows and platform integrations from product requirements through launch.',
+  role: 'Associate Product Manager & Analyst',
+  company: 'Amkette (EvoFox)',
   email: 'pro.rishabhsingh@gmail.com',
   links: {
-    linkedin: 'https://linkedin.com/in/rishabbh',
+    linkedin: 'https://www.linkedin.com/in/rishabbh/',
     x: 'https://x.com/rixabhh',
     github: 'https://github.com/rixabhh',
+    resume: 'https://drive.google.com/file/d/1BkGt-pKW2ul_CN8VJvTmEt4ZycwVoEkV/view',
   },
 } as const;
 
-export const metrics = [
-  {
-    value: '40%',
-    label: 'L1 support queries automated',
-    detail: 'WhatsApp Sales Discovery Bot',
-  },
-  {
-    value: '95%',
-    label: 'CRM data accuracy restored',
-    detail: 'Identity resolution layer',
-  },
-  {
-    value: '+25%',
-    label: 'Lead capture uplift',
-    detail: 'Eshopbox Plus Kiosk Flow',
-  },
-  {
-    value: 'v1.0',
-    label: 'Shipped to production',
-    detail: 'Flick AI Desktop Tool',
-  },
-] as const;
-
 export const workItems = [
+  {
+    slug: 'cx-platform',
+    company: 'Amkette (EvoFox)',
+    title: 'AI-powered customer support platform',
+    summary: 'Owned the roadmap and delivery of a direct-to-consumer support platform, including multichannel intake, AI triage, and Meta integrations.',
+    impact: 'CSAT rose from below 60% to above 80% after rollout',
+    areas: ['ai', 'delivery'],
+  },
+  {
+    slug: 'mobile-tasks',
+    company: 'Amkette (EvoFox)',
+    title: 'Mobile Tasks for repair and logistics',
+    summary: 'Took a role-based task module from requirements and prototype to production, rollout, and team onboarding.',
+    impact: 'Replaced spreadsheet and paper handoffs',
+    areas: ['delivery'],
+  },
   {
     slug: 'whatsapp-sales-bot',
     company: 'EshopBox',
     title: 'WhatsApp Sales Discovery Bot',
-    summary: '40% of L1 support queries automated before any human involvement.',
+    summary: 'Shipped a conversational sales workflow with prompt A/B tests, webhook failure handling, and CRM integration.',
     impact: '40% of L1 support queries automated',
-    tags: ['AI Automation', 'EshopBox', 'Shipped'],
-  },
-  {
-    slug: 'identity-resolution',
-    company: 'EshopBox',
-    title: 'Identity Resolution Layer',
-    summary: 'CRM data accuracy restored to 95% across all customer touchpoints.',
-    impact: 'CRM accuracy restored to 95%',
-    tags: ['Data Engineering', 'EshopBox', 'Shipped'],
+    areas: ['ai'],
   },
   {
     slug: 'llm-lead-scoring',
     company: 'EshopBox',
-    title: 'Multi-Provider LLM Lead Scoring',
-    summary: 'Higher-quality sales pipeline through automated lead qualification at scale.',
-    impact: 'Higher-quality pipeline for sales follow-up',
-    tags: ['AI', 'Lead Ops', 'EshopBox', 'Shipped'],
+    title: 'AI lead scoring',
+    summary: 'Built a scheduled, multi-provider workflow in Zoho CRM and defined the scoring rubric with Sales.',
+    impact: 'Ranked leads for sales follow-up',
+    areas: ['ai', 'data'],
+  },
+  {
+    slug: 'identity-resolution',
+    company: 'EshopBox',
+    title: 'CRM attribution and identity resolution',
+    summary: 'Traced a signup attribution bug and rolled out a shared event schema and identity resolution layer.',
+    impact: 'CRM data accuracy restored to 95%',
+    areas: ['data'],
   },
   {
     slug: 'kiosk-flow',
     company: 'EshopBox',
-    title: 'Eshopbox Plus Kiosk Flow',
-    summary: '+25% lead capture uplift from in-store physical touchpoints.',
-    impact: '+25% lead capture uplift',
-    tags: ['Product Design', 'Lead Capture', 'EshopBox', 'Shipped'],
-  },
-  {
-    slug: 'cx-platform',
-    company: 'Amkette (EvoFox)',
-    title: 'Internal CX Platform',
-    summary: 'Designing and shipping a B2B SaaS platform from zero requirements to alpha handoff - bridging a CX team and an external dev shop in one build cycle.',
-    impact: 'Unified CX tooling across teams',
-    tags: ['B2B SaaS', 'Internal Product', 'Amkette (EvoFox)', 'Active Alpha'],
+    title: 'Seller lead capture kiosk',
+    summary: 'Designed an in-store flow for collecting seller information and handing leads to Sales.',
+    areas: ['delivery'],
   },
   {
     slug: 'flick',
-    company: 'Solo Build',
+    company: 'Independent project',
     title: 'Flick',
-    summary: 'A system-level AI writing assistant for people who think faster than they type.',
-    impact: 'v1.0.0 shipped',
-    tags: ['AI Desktop Tool', 'Solo Build', 'Shipped'],
-  }
-] as const;
+    summary: 'Designed and shipped a desktop AI writing assistant that works in the apps people already use.',
+    impact: 'Public desktop release',
+    areas: ['ai'],
+  },
+];
 
 export const projects = [
   {
-    slug: 'toolzi',
-    title: 'Toolzi',
-    summary:
-      '40+ browser-based utility tools, local-first, PWA, TypeScript + React + Vite + Cloudflare Pages, CI/CD via Wrangler.',
-    tags: ['React', 'TypeScript', 'Cloudflare Pages'],
-    href: 'https://github.com/rixabhh/Toolzi',
-  },
-  {
     slug: 'flick',
     title: 'Flick',
-    summary:
-      'A Rust + Tauri v2 desktop app with OS-level keyboard interception for in-place AI text transformation, BYOK via OS keychain, Hindi/Hinglish awareness.',
-    tags: ['Rust', 'Tauri', 'AI Desktop'],
+    summary: 'Rewrite selected text, draft a reply, or dictate from the app you are already in. Use your own AI provider key.',
+    tags: ['Rust', 'Tauri', 'Svelte'],
     href: 'https://github.com/rixabhh/flick',
   },
   {
-    slug: 'portfolio',
-    title: 'Portfolio Site',
-    summary:
-      'This website. Built with Astro, TypeScript, and native CSS. Designed to be performant, accessible, and structured.',
-    tags: ['Astro', 'TypeScript', 'CSS'],
-    href: 'https://github.com/rixabhh/rixabhh.github.io',
+    slug: 'toolzi',
+    title: 'Toolzi',
+    summary: '40+ browser tools for PDFs, images, and text. Core tools process files on the device with no uploads or sign-up.',
+    tags: ['React', 'TypeScript', 'Cloudflare'],
+    href: 'https://github.com/rixabhh/Toolzi',
   },
   {
-    slug: 'github-profile',
-    title: 'GitHub Profile',
-    summary:
-      'My public GitHub profile containing open source contributions, configurations, and personal builds.',
-    tags: ['Open Source', 'GitHub'],
-    href: 'https://github.com/rixabhh/rixabhh',
+    slug: 'the-algorithm',
+    title: 'The Algorithm',
+    summary: 'Analyze conversation exports locally and choose whether to generate an AI report with your own API key.',
+    tags: ['Browser-local processing', 'LLMs'],
+    href: 'https://github.com/rixabhh/TheAlgorithm',
   },
-] as const;
+];
 
 export const usesCategories = [
-  {
-    title: 'Product and Strategy',
-    items: [
-      'Roadmapping and prioritization',
-      'PRD and technical spec authoring',
-      'Jira and GitHub Projects',
-      'Notion',
-      'A/B testing and experimentation',
-    ],
-  },
-  {
-    title: 'B2B SaaS',
-    items: [
-      'Internal platform design',
-      'Multi-tenant architecture understanding',
-      'Role-based access and permissions',
-      'CX tooling and workflow automation',
-      'Cross-team stakeholder alignment',
-    ],
-  },
-  {
-    title: 'AI, LLM and Automation',
-    items: [
-      'Multi-LLM chains',
-      'Prompt engineering',
-      'Agentic workflows',
-      'RAG pipelines',
-      'Webhook and state machine design',
-    ],
-  },
-  {
-    title: 'Engineering',
-    items: [
-      'Python and SQL',
-      'Cloudflare Workers',
-      'Docker',
-      'GitHub Actions',
-      'REST APIs',
-      'Meta Graph API',
-      'Zoho Deluge',
-    ],
-  },
-  {
-    title: 'Data and Instrumentation',
-    items: [
-      'Power BI',
-      'Metabase',
-      'Google Analytics',
-      'ETL pipelines',
-      'Attribution modeling',
-    ],
-  },
-] as const;
+  { title: 'Product', items: ['Discovery and requirements analysis', 'PRDs and technical specifications', 'Roadmap and release planning in Linear', 'Prototyping and onboarding'] },
+  { title: 'AI', items: ['Agent workflows and human escalation', 'Multi-provider LLM integration', 'Prompt design and A/B testing', 'Scoring and evaluation criteria'] },
+  { title: 'Integrations', items: ['REST APIs and webhooks', 'Meta Graph API and Shopify', 'Zoho Deluge and Cloudflare Workers', 'Production QA and platform reviews'] },
+  { title: 'Data', items: ['SQL and Python', 'Product metrics and event tracking', 'Attribution and identity resolution'] },
+];

@@ -1,0 +1,134 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="preferences">
+  <button
+    type="button"
+    class="preference-button"
+    aria-label="Dark theme"
+    aria-pressed="false"
+    data-theme-toggle
+    data-interaction-sound
+    hidden
+  >
+    <Icon name="lightbulb" size={21} />
+  </button>
+  <button
+    type="button"
+    class="preference-button"
+    aria-label="Sound effects"
+    aria-pressed="false"
+    data-sound-toggle
+    hidden
+  >
+    <Icon name="speaker-off" size={20} class="sound-off" />
+    <Icon name="speaker-on" size={20} class="sound-on" />
+  </button>
+</div>
+
+<script>
+  import '../../scripts/sound.ts';
+
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  if (toggle) {
+    const root = document.documentElement;
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const scheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    const toolbar = document.querySelector<HTMLMetaElement>('[data-theme-color]');
+    const key = 'portfolio-color-theme';
+
+    const explicitTheme = () => {
+      const value = root.dataset.theme;
+      return value === 'dark' || value === 'light' ? value : null;
+    };
+    const isDark = () => (explicitTheme() ?? (system.matches ? 'dark' : 'light')) === 'dark';
+
+    const updateButton = () => {
+      const dark = isDark();
+      toggle.setAttribute('aria-pressed', String(dark));
+      toggle.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    };
+
+    const applyTheme = (value: string | null) => {
+      const theme = value === 'dark' || value === 'light' ? value : null;
+      if (theme) root.dataset.theme = theme;
+      else delete root.dataset.theme;
+
+      if (scheme) scheme.content = theme ?? 'light dark';
+      if (toolbar) {
+        toolbar.media = theme ? 'all' : 'not all';
+        if (theme) toolbar.content = toolbar.dataset[theme] ?? toolbar.content;
+      }
+      updateButton();
+    };
+
+    updateButton();
+    toggle.hidden = false;
+
+    toggle.addEventListener('click', () => {
+      const theme = isDark() ? 'light' : 'dark';
+      applyTheme(theme);
+      try {
+        localStorage.setItem(key, theme);
+      } catch {
+        // Keep the current page preference when storage is unavailable.
+      }
+    });
+
+    system.addEventListener('change', updateButton);
+    window.addEventListener('storage', (event) => {
+      if (event.storageArea === localStorage && (event.key === key || event.key === null)) {
+        applyTheme(event.newValue);
+      }
+    });
+  }
+</script>
+
+<style>
+  .preferences {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .preference-button:not([hidden]) {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: .375rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .preference-button:not([hidden]):is(:hover, :focus-visible) {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border-strong);
+  }
+
+  .preference-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .preference-button[aria-pressed='true'] > :global(.sound-off),
+  .preference-button[aria-pressed='false'] > :global(.sound-on) {
+    display: none;
+  }
+
+  /* Lightbulb state cue adapted from Le Thanh's Theme toggle buttons on 21st. */
+  [data-theme-toggle][aria-pressed='true'] :global(.bulb-rays) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme-toggle] :global(.bulb-rays) {
+      transition: opacity 160ms var(--ease-out);
+    }
+  }
+</style>
