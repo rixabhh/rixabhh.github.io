@@ -1,10 +1,16 @@
 ---
 title: "CRM attribution and identity resolution"
+route: "identity-resolution"
+order: 4
+published: true
 company: "EshopBox"
 role: "Product & Data Intern"
 timeline: "Sep 2025 – Mar 2026"
 status: "Shipped"
 summary: "Restored signup attribution accuracy in the CRM to 95% with a shared identity and event schema."
+cardSummary: "Traced a signup attribution bug and rolled out a shared event schema and identity resolution layer."
+impact: "CRM data accuracy restored to 95%"
+areas: ["data"]
 tags: ["Product analytics", "CRM", "Attribution"]
 ---
 

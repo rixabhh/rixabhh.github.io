@@ -1,10 +1,16 @@
 ---
 title: "Flick"
+route: "flick"
+order: 6
+published: true
 company: "Personal project"
 role: "Solo product design and engineering"
 timeline: "Jun 2026 release"
 status: "Public release"
 summary: "A desktop AI writing assistant for rewriting text, drafting replies, and dictating in the app you already use."
+cardSummary: "Designed and shipped a desktop AI writing assistant that works in the apps people already use."
+impact: "Public desktop release"
+areas: ["ai"]
 tags: ["Desktop AI", "Product design"]
 ---
 

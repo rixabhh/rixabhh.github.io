@@ -3,18 +3,18 @@ import react from '@astrojs/react';
 import tailwind from '@astrojs/tailwind';
 import keystatic from '@keystatic/astro';
 
-const isStaticBuild = process.env.npm_lifecycle_event === 'build';
+const isDevServer = ['dev', 'start'].includes(process.env.npm_lifecycle_event);
 
 export default defineConfig({
   site: 'https://rixabhh.github.io',
   base: '/',
-  output: 'static',
+  output: isDevServer ? 'server' : 'static',
   integrations: [
     react(),
     tailwind({
       applyBaseStyles: false,
     }),
-    !isStaticBuild && keystatic(),
+    isDevServer && keystatic(),
   ].filter(Boolean),
   transitions: true,
 });

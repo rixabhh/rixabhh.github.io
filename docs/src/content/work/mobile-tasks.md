@@ -1,10 +1,16 @@
 ---
 title: "Mobile Tasks for repair and logistics"
+route: "mobile-tasks"
+order: 1
+published: true
 company: "Amkette (EvoFox)"
 role: "Associate Product Manager & Analyst"
 timeline: "Apr 2026 – Present"
 status: "Rolled out in production"
 summary: "Replaced spreadsheets and paper handoffs with a ticket-linked mobile workflow for repair and logistics."
+cardSummary: "Took a role-based task module from requirements and prototype to production, rollout, and team onboarding."
+impact: "Replaced spreadsheet and paper handoffs"
+areas: ["delivery"]
 tags: ["Operations", "Mobile workflows", "Product delivery"]
 ---
 

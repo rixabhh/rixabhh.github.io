@@ -1,0 +1,21 @@
+{
+  "route": "the-algorithm",
+  "order": 2,
+  "published": true,
+  "featured": true,
+  "title": "The Algorithm",
+  "summary": "Analyze conversation exports locally and choose whether to generate an AI report with your own API key.",
+  "tags": ["Browser-local processing", "LLMs"],
+  "href": "https://github.com/rixabhh/TheAlgorithm",
+  "tagline": "Understand the patterns in a conversation",
+  "kind": "Web app · Browser-local analysis, LLMs",
+  "folioSummary": "Built a tool that turns exported conversations into timelines and activity patterns. The import and analysis run locally. An AI report is optional and uses the reader’s own provider key.",
+  "note": "",
+  "tag": "conversation analysis",
+  "image": "/images/algorithm-preview.webp",
+  "imageAlt": "The Algorithm project overview on GitHub",
+  "accent": "#55757c",
+  "homepageHref": "https://github.com/rixabhh/TheAlgorithm",
+  "linkLabel": "View The Algorithm on GitHub",
+  "captureLabel": "The Algorithm project overview on GitHub"
+}

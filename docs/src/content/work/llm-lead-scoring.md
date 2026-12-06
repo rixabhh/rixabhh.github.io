@@ -1,10 +1,16 @@
 ---
 title: "AI lead scoring"
+route: "llm-lead-scoring"
+order: 3
+published: true
 company: "EshopBox"
 role: "Product & Data Intern"
 timeline: "Sep 2025 – Mar 2026"
 status: "Shipped"
 summary: "Automated lead scoring in Zoho CRM so sales reps could prioritize follow-up."
+cardSummary: "Built a scheduled, multi-provider workflow in Zoho CRM and defined the scoring rubric with Sales."
+impact: "Ranked leads for sales follow-up"
+areas: ["ai", "data"]
 tags: ["AI automation", "Lead qualification", "CRM"]
 ---
 

@@ -2,7 +2,9 @@
 import Layout from '../components/layout/Layout.astro';
 import PageHeader from '../components/shared/PageHeader.astro';
 import ProjectCard from '../components/shared/ProjectCard.astro';
-import { projects } from '../data/site';
+import { getPublishedProjects } from '../lib/portfolio-content';
+
+const projects = await getPublishedProjects();
 ---
 
 <Layout title="Projects | Rishabh Singh" description="Independent software products by Rishabh Singh.">
@@ -13,13 +15,13 @@ import { projects } from '../data/site';
     />
 
     <ul class="project-list" role="list">
-      {projects.map((project) => (
+      {projects.map(({ data }) => (
         <li>
           <ProjectCard
-            title={project.title}
-            summary={project.summary}
-            tags={project.tags}
-            href={project.href}
+            title={data.title}
+            summary={data.summary}
+            tags={data.tags}
+            href={data.href}
             headingLevel={2}
           />
         </li>

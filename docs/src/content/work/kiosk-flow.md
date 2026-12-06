@@ -1,10 +1,16 @@
 ---
 title: "Seller lead capture kiosk"
+route: "kiosk-flow"
+order: 5
+published: true
 company: "EshopBox"
 role: "Product & Data Intern"
 timeline: "Sep 2025 – Mar 2026"
 status: "Design case study"
 summary: "Designed a self-serve lead capture flow for sellers at in-person events."
+cardSummary: "Designed an in-store flow for collecting seller information and handing leads to Sales."
+impact: ""
+areas: ["delivery"]
 tags: ["Product design", "Lead capture"]
 ---
 

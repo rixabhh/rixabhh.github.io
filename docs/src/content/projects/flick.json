@@ -1,0 +1,21 @@
+{
+  "route": "flick",
+  "order": 0,
+  "published": true,
+  "featured": true,
+  "title": "Flick",
+  "summary": "Rewrite selected text, draft a reply, or dictate from the app you are already in. Use your own AI provider key.",
+  "tags": ["Rust", "Tauri", "Svelte"],
+  "href": "https://github.com/rixabhh/flick",
+  "tagline": "A writing companion for your desktop",
+  "kind": "Desktop AI app · Rust, Tauri, Svelte",
+  "folioSummary": "Rewrite selected text, draft replies, or dictate without switching apps. [Bring your own AI provider key] and choose which model handles your writing.",
+  "note": "Available as a desktop release",
+  "tag": "writing in place",
+  "image": "/images/flick-preview.webp",
+  "imageAlt": "Flick product page showing its writing companion",
+  "accent": "#ae7433",
+  "homepageHref": "https://github.com/rixabhh/flick",
+  "linkLabel": "View Flick on GitHub",
+  "captureLabel": "Flick product page showing its writing companion"
+}

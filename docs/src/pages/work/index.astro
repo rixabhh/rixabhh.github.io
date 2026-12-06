@@ -2,7 +2,7 @@
 import Layout from '../../components/layout/Layout.astro';
 import PageHeader from '../../components/shared/PageHeader.astro';
 import WorkCard from '../../components/shared/WorkCard.astro';
-import { workItems } from '../../data/site';
+import { getPublishedWork } from '../../lib/portfolio-content';
 
 const filters = [
   { value: 'all', label: 'All work' },
@@ -10,6 +10,7 @@ const filters = [
   { value: 'delivery', label: 'Product delivery' },
   { value: 'data', label: 'Data & analytics' },
 ];
+const workItems = await getPublishedWork();
 ---
 
 <Layout
@@ -27,10 +28,10 @@ const filters = [
     <p role="status" class="filter-status" data-filter-status></p>
 
     <ul class="grid-work work-list">
-      {workItems.map((item) => (
-        <li data-work-areas={item.areas.join(' ')}>
-          <WorkCard company={item.company} title={item.title} summary={item.summary} impact={item.impact}
-            href={'/work/' + item.slug + '/'} headingLevel={2} />
+      {workItems.map(({ data, slug }) => (
+        <li data-work-areas={data.areas.join(' ')}>
+          <WorkCard company={data.company ?? ''} title={data.title} summary={data.cardSummary ?? data.summary ?? ''}
+            impact={data.impact ?? undefined} href={'/work/' + slug + '/'} headingLevel={2} />
         </li>
       ))}
     </ul>

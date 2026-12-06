@@ -1,15 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../components/layout/Layout.astro';
 import Icon from '../../components/shared/Icon.astro';
-import { workItems } from '../../data/site';
+import { getPublishedWork } from '../../lib/portfolio-content';
 import { withBase } from '../../lib/paths';
 
 export async function getStaticPaths() {
-  const order = new Map<string, number>(workItems.map(({ slug }, index) => [slug, index]));
-  const entries = (await getCollection('work')).sort((a, b) =>
-    (order.get(a.slug) ?? workItems.length) - (order.get(b.slug) ?? workItems.length)
-  );
+  const entries = await getPublishedWork();
 
   return entries.map((entry, index) => ({
     params: { slug: entry.slug },

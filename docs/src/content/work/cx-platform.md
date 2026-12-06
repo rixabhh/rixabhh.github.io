@@ -1,10 +1,16 @@
 ---
 title: "AI-powered customer support platform"
+route: "cx-platform"
+order: 0
+published: true
 company: "Amkette (EvoFox)"
 role: "Associate Product Manager & Analyst"
 timeline: "Apr 2026 – Present"
 status: "Selected capabilities rolled out"
 summary: "Customer satisfaction rose from below 60% to above 80% after multichannel intake and AI ticket triage rolled out."
+cardSummary: "Owned the roadmap and delivery of a direct-to-consumer support platform, including multichannel intake, AI triage, and Meta integrations."
+impact: "CSAT rose from below 60% to above 80% after rollout"
+areas: ["ai", "delivery"]
 tags: ["Product roadmap", "AI automation", "Platform integrations"]
 ---
 

@@ -1,0 +1,21 @@
+{
+  "route": "toolzi",
+  "order": 1,
+  "published": true,
+  "featured": true,
+  "title": "Toolzi",
+  "summary": "40+ browser tools for PDFs, images, and text. Core tools process files on the device with no uploads or sign-up.",
+  "tags": ["React", "TypeScript", "Cloudflare"],
+  "href": "https://github.com/rixabhh/Toolzi",
+  "tagline": "Everyday browser tools",
+  "kind": "Web app · React, TypeScript, Cloudflare",
+  "folioSummary": "Built 40+ tools for tasks like merging PDFs, compressing images, and formatting text. The core tools *process files in the browser*, so a user can finish a task without an upload or account.",
+  "note": "",
+  "tag": "files stay local",
+  "image": "/images/toolzi-preview.webp",
+  "imageAlt": "Toolzi homepage showing the tool search and PDF tools",
+  "accent": "#a3733b",
+  "homepageHref": "https://toolzi.rixxabh.workers.dev/",
+  "linkLabel": "Open Toolzi",
+  "captureLabel": "Toolzi homepage showing the tool search and PDF tools"
+}

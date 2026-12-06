@@ -1,2 +1,3 @@
-content.md
+/content.md
 .mimocode/
+docs/.env.local

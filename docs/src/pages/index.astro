@@ -7,55 +7,28 @@ import Icon from '../components/shared/Icon.astro';
 import PortfolioSkills from '../components/shared/PortfolioSkills.astro';
 import Preferences from '../components/shared/Preferences.astro';
 import WorkCard from '../components/shared/WorkCard.astro';
-import { projects, site, workItems } from '../data/site';
+import { site } from '../data/site';
+import { getPublishedProjects, getPublishedWork } from '../lib/portfolio-content';
 import { asset, withBase } from '../lib/paths';
 import '../styles/folio-fonts.css';
 
+const projects = await getPublishedProjects();
+const workItems = await getPublishedWork();
 const selected = workItems.slice(0, 3);
-const [flick, toolzi, algorithm] = projects;
-const builds: MgnProject[] = [
-  {
-    name: flick.title,
-    tagline: 'A writing companion for your desktop',
-    kind: 'Desktop AI app · Rust, Tauri, Svelte',
-    summary: 'Rewrite selected text, draft replies, or dictate without switching apps. [Bring your own AI provider key] and choose which model handles your writing.',
-    note: 'Available as a desktop release',
-    tag: 'writing in place',
-    images: [asset('/images/flick-preview.webp')],
-    screens: ['capture'],
-    captureLabel: 'Flick product page showing its writing companion',
-    accent: '#ae7433',
-    href: flick.href,
-    linkLabel: 'View Flick on GitHub',
-  },
-  {
-    name: toolzi.title,
-    tagline: 'Everyday browser tools',
-    kind: 'Web app · React, TypeScript, Cloudflare',
-    summary: 'Built 40+ tools for tasks like merging PDFs, compressing images, and formatting text. The core tools *process files in the browser*, so a user can finish a task without an upload or account.',
-    stats: [{ value: 40, suffix: '+', label: 'browser tools' }],
-    tag: 'files stay local',
-    images: [asset('/images/toolzi-preview.webp')],
-    screens: ['capture'],
-    captureLabel: 'Toolzi homepage showing the tool search and PDF tools',
-    accent: '#a3733b',
-    href: 'https://toolzi.rixxabh.workers.dev/',
-    linkLabel: 'Open Toolzi',
-  },
-  {
-    name: algorithm.title,
-    tagline: 'Understand the patterns in a conversation',
-    kind: 'Web app · Browser-local analysis, LLMs',
-    summary: 'Built a tool that turns exported conversations into timelines and activity patterns. The import and analysis run locally. An AI report is optional and uses the reader’s own provider key.',
-    tag: 'conversation analysis',
-    images: [asset('/images/algorithm-preview.webp')],
-    screens: ['capture'],
-    captureLabel: 'The Algorithm project overview on GitHub',
-    accent: '#55757c',
-    href: algorithm.href,
-    linkLabel: 'View The Algorithm on GitHub',
-  },
-];
+const builds: MgnProject[] = projects.filter(({ data }) => data.featured).map(({ data }) => ({
+  name: data.title,
+  tagline: data.tagline,
+  kind: data.kind,
+  summary: data.folioSummary,
+  note: data.note || undefined,
+  tag: data.tag,
+  images: [asset(data.image)],
+  screens: ['capture'],
+  captureLabel: data.captureLabel,
+  accent: data.accent,
+  href: data.homepageHref,
+  linkLabel: data.linkLabel,
+}));
 ---
 
 <Layout title={`${site.name} | ${site.role}`} folio>
@@ -111,9 +84,10 @@ I also offer portfolio reviews, job-search guidance, and mock interviews for stu
     <div slot="skills-content"><PortfolioSkills /></div>
     <div slot="work" class="folio-work">
       <ul role="list" class="folio-work-grid">
-        {selected.map((item) => (
+        {selected.map(({ data, slug }) => (
           <li>
-            <WorkCard {...item} href={`/work/${item.slug}/`} />
+            <WorkCard company={data.company ?? ''} title={data.title} summary={data.cardSummary ?? data.summary ?? ''}
+              impact={data.impact ?? undefined} href={`/work/${slug}/`} />
           </li>
         ))}
       </ul>
