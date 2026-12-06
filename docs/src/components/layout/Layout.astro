@@ -1,15 +1,20 @@
 ---
 import Nav from './Nav.astro';
 import Footer from './Footer.astro';
+import PortfolioAssistant from '../PortfolioAssistant';
 import { site } from '../../data/site';
 import { asset } from '../../lib/paths';
 import '../../styles/global.css';
+import '../../styles/portfolio-assistant.css';
 
 interface Props {
   title?: string;
   description?: string;
   bodyClass?: string;
   folio?: boolean;
+  image?: string;
+  type?: 'website' | 'article';
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -17,10 +22,16 @@ const {
   description = site.tagline,
   bodyClass = '',
   folio = false,
+  image = asset('/images/portrait.png'),
+  type = 'website',
+  structuredData,
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(asset('/images/portrait.png'), Astro.site);
+const ogImage = new URL(image, Astro.site);
+const jsonLd = structuredData
+  ? JSON.stringify(structuredData).replace(/</g, '\\u003c')
+  : undefined;
 ---
 
 <!doctype html>
@@ -49,15 +60,22 @@ const ogImage = new URL(asset('/images/portrait.png'), Astro.site);
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
     <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
     <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="Rishabh Singh — AI Product Manager" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Rishabh Singh — AI Product Manager" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
     <style is:inline>
       @font-face {
         font-display: swap;
@@ -91,6 +109,7 @@ const ogImage = new URL(asset('/images/portrait.png'), Astro.site);
       <slot />
     </main>
     {!folio && <Footer />}
+      <PortfolioAssistant client:idle />
   </body>
 </html>
 

@@ -31,7 +31,29 @@ const builds: MgnProject[] = projects.filter(({ data }) => data.featured).map(({
 }));
 ---
 
-<Layout title={`${site.name} | ${site.role}`} folio>
+<Layout
+  title="Rishabh Singh — AI Product Manager | Amkette (EvoFox) & EshopBox"
+  description="Portfolio of Rishabh Singh, Technical & AI Product Manager and Analyst in Delhi. Experience shipping AI customer support platforms, WhatsApp sales bots, and D2C operations at Amkette (EvoFox) and EshopBox."
+  structuredData={{
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': 'https://rixabhh.github.io/#person',
+    name: site.name,
+    alternateName: ['rixabhh', 'Rishabh Singh AI PM', 'Rishabh Singh Product Manager'],
+    jobTitle: site.role,
+    worksFor: { '@type': 'Organization', name: site.company },
+    affiliation: ['Amkette', 'EvoFox', 'EshopBox'].map((name) => ({ '@type': 'Organization', name })),
+    alumniOf: { '@type': 'EducationalOrganization', name: site.education.items[0].place },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: site.location.split(',')[0],
+      addressCountry: 'IN',
+    },
+    knowsAbout: site.skills.flatMap(({ title, items }) => [title, ...items]),
+    sameAs: [site.links.github, site.links.linkedin, site.links.x],
+  }}
+  folio
+>
   <PortfolioFolio
     client:load
     name={site.name}
@@ -40,18 +62,13 @@ const builds: MgnProject[] = projects.filter(({ data }) => data.featured).map(({
     coverNote="Technical & AI Product"
     docLabel="Contents"
     lastUpdated="20 Nov 2026"
-    location="Delhi, India"
+    location={site.location}
     portrait={asset('/images/portrait.webp')}
-    traits={['discovery', 'prototyping', 'AI workflows', 'APIs', 'rollout', 'measurement']}
+    traits={[...site.traits]}
     greeting="Hello."
-    bio="I’m an Associate Product Manager & Analyst at Amkette (EvoFox). I own the roadmap for an AI-powered D2C support and operations platform and take features from *requirements and prototypes* through launch. My work spans AI ticket triage, Meta messaging, Shopify integrations, and mobile Tasks for repair and logistics."
-    educationIntro="I study data science alongside my work in product."
-    education={[{
-      title: 'B.Tech in Computer Science & Engineering (Data Science)',
-      place: 'Shobhit Institute of Engineering & Technology',
-      period: 'Expected 2027',
-      circled: true,
-    }]}
+    bio={site.bio}
+    educationIntro={site.education.intro}
+    education={[...site.education.items]}
     cvUrl={site.links.resume}
     resumeQrSrc={asset('/images/resume-qr.png')}
     languages={[]}
@@ -59,11 +76,7 @@ const builds: MgnProject[] = projects.filter(({ data }) => data.featured).map(({
     projects={builds}
     factsTitle="How I work"
     factsNote="The details that matter in delivery"
-    facts={[
-      { doodle: 'globe', text: 'Map who owns each handoff before writing the spec.' },
-      { doodle: 'pencil', text: 'Prototype what happens when the usual flow fails.' },
-      { doodle: 'book', text: 'Set scoring criteria before comparing model outputs.' },
-    ]}
+    facts={[...site.facts]}
     thanks="Connect"
     email={site.email}
     links={[
@@ -74,9 +87,7 @@ const builds: MgnProject[] = projects.filter(({ data }) => data.featured).map(({
       { label: 'X', href: site.links.x },
       { label: 'Résumé', href: site.links.resume },
     ]}
-    letter={`I’m open to associate, technical, and AI product management roles, plus freelance work on B2B SaaS and AI products.
-
-I also offer portfolio reviews, job-search guidance, and mock interviews for students and early-career professionals.`}
+    letter={site.availability}
     sections={['cover', 'hello', 'education', 'skills', 'projects', 'cases', 'facts', 'thanks']}
     fonts={{ href: null }}
   >

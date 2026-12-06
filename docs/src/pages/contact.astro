@@ -11,11 +11,7 @@ const channels = [
   { name: 'X', detail: '@rixabhh', href: site.links.x, icon: 'x', id: 'contact-x-link' },
 ];
 
-const opportunities = [
-  { title: 'Associate Product Manager and Product Manager roles', detail: 'Technical product management, AI, and B2B SaaS in India or internationally', icon: 'briefcase' },
-  { title: 'Freelance product consulting', detail: 'B2B SaaS and AI product strategy', icon: 'users' },
-  { title: 'Early-career mentorship', detail: 'CS students and professionals exploring product, AI, analytics, or consulting', icon: 'graduation-cap' },
-];
+const opportunities = site.opportunities;
 
 const bookingEmbed = new URL(site.links.booking);
 bookingEmbed.hostname = 'app.cal.com';

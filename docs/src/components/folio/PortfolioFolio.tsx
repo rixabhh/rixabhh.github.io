@@ -741,7 +741,7 @@ html.folio{--mgn-header-height:calc(3.75rem + env(safe-area-inset-top, 0px));scr
 .mgn-index li button small{font-family:var(--mgn-hand);font-size:.38em;color:var(--mgn-pen);min-width:2.2ch}
 .mgn-index li button .mgn-mk .mgn-draw{stroke-dashoffset:1;transition:stroke-dashoffset .55s cubic-bezier(.6,0,.2,1)}
 .mgn-index li button:hover .mgn-draw,.mgn-index li button:focus-visible .mgn-draw{stroke-dashoffset:0}
-.mgn-index-close{min-height:32px;position:absolute;top:16px;right:clamp(18px,5.2cqi,92px);font-family:var(--mgn-hand);font-size:22px;color:var(--mgn-pen)}
+.mgn-index-close{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;position:absolute;top:12px;right:clamp(18px,5.2cqi,92px);font-family:var(--mgn-hand);font-size:22px;color:var(--mgn-pen)}
 .mgn-index-foot{margin-top:clamp(24px,4cqi,56px);font-size:12px;letter-spacing:.06em;color:color-mix(in oklab,var(--mgn-ink) 60%,var(--mgn-paper))}
 
 /* cover */
@@ -1021,20 +1021,23 @@ function Marked({ text, seed = 1 }: { text: string; seed?: number }) {
 function Split({ text }: { text: string }) {
   const words = text.split(" ")
   return (
-    <span className="mgn-split" aria-label={text} role="text">
-      {words.map((w, wi) => (
-        <React.Fragment key={wi}>
-          <span className="mgn-w" aria-hidden="true">
-            {Array.from(w).map((c, ci) => (
-              <span key={ci} className="mgn-c">
-                <span className="mgn-ci">{c}</span>
-              </span>
-            ))}
-          </span>
-          {wi < words.length - 1 ? " " : null}
-        </React.Fragment>
-      ))}
-    </span>
+    <>
+      <span className="sr-only">{text}</span>
+      <span className="mgn-split" aria-hidden="true">
+        {words.map((w, wi) => (
+          <React.Fragment key={wi}>
+            <span className="mgn-w">
+              {Array.from(w).map((c, ci) => (
+                <span key={ci} className="mgn-c">
+                  <span className="mgn-ci">{c}</span>
+                </span>
+              ))}
+            </span>
+            {wi < words.length - 1 ? " " : null}
+          </React.Fragment>
+        ))}
+      </span>
+    </>
   )
 }
 
@@ -1492,7 +1495,8 @@ function Cover({ info, title, name, role, year, location, coverNote, lastUpdated
     <Sheet info={info} className="mgn-cover">
       <canvas ref={canvasRef} className="mgn-canvas" aria-hidden="true" />
       <div className="mgn-cover-in">
-        <h1 className="mgn-display mgn-title" data-wide-title={chars.length > 10 ? "" : undefined} aria-label={title === name ? title : title + " — " + name + ", " + role}>
+        <h1 className="mgn-display mgn-title" data-wide-title={chars.length > 10 ? "" : undefined}>
+          <span className="sr-only">{title}</span>
           {chars.map((c, i) => (
             <span key={i} className="mgn-l" data-word-space={c === " " ? "" : undefined} aria-hidden="true">
               <span className="mgn-lc">

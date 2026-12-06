@@ -92,10 +92,12 @@ html {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   scroll-padding-top: 1rem;
+  scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

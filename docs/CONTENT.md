@@ -27,3 +27,12 @@ Keep `.env.local` private; it is ignored by Git. Never put OAuth credentials in 
 - Biography, education, skills, navigation, contact details, and other page copy are still maintained in the source files; they are not yet part of the editor.
 
 The existing Umami and Microsoft Clarity integrations remain unchanged. This first step does not add a custom analytics dashboard or identify individual visitors. A production-hosted CMS would require a server-side host and a separate access-control decision; do not expose Keystatic's API on the public static site.
+
+## SEO and portfolio assistant
+
+- Each production build creates `sitemap.xml`, `robots.txt`, and `portfolio-kb.json` as static files. The sitemap and assistant knowledge base include only published case studies and projects; the knowledge base also reads the shared biography, education, skills, tools, availability, and contact data in `src/data/site.ts`.
+- Keep the Google Search Console verification HTML file in `public/` with its original filename and contents. Astro copies it to the root of `dist/` during the build.
+- The assistant uses instant, source-grounded retrieval over topic-sized chunks from published portfolio content. It ranks exact terms and relevant metadata, answers with source sentences, and says when a detail is not in the portfolio rather than inventing one. It does not download or run a language model, send questions to an inference API, or add assistant-specific analytics events.
+- Voice input is optional and uses the browser's speech-recognition implementation, whose audio processing may be handled by the browser vendor. Text-to-speech uses the browser's speech synthesis.
+
+Submit `https://rixabhh.github.io/sitemap.xml` in Google Search Console after deployment. Search indexing and rankings are controlled by search engines and cannot be guaranteed by the build.

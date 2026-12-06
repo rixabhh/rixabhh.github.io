@@ -22,9 +22,25 @@ const details = [
   { label: 'Period', value: timeline },
   { label: 'Status', value: status },
 ].filter(({ value }) => value);
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description: summary,
+  author: { '@id': 'https://rixabhh.github.io/#person' },
+  mainEntityOfPage: `https://rixabhh.github.io/work/${entry.slug}/`,
+  articleSection: 'Product case study',
+  ...(company ? { about: { '@type': 'Organization', name: company } } : {}),
+  ...(entry.data.tags?.length ? { keywords: entry.data.tags } : {}),
+};
 ---
 
-<Layout title={`${title} | Rishabh Singh`} description={summary}>
+<Layout
+  title={`${title} — Rishabh Singh (${company ?? 'Case Study'})`}
+  description={summary}
+  type="article"
+  structuredData={articleSchema}
+>
   <article class="container-page case-study-page">
     <nav class="case-breadcrumb" aria-label="Breadcrumbs">
       <ol>
