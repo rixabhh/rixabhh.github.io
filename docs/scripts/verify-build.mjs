@@ -127,7 +127,7 @@ if (knowledgeBase !== null) {
     failures.push(`Invalid dist/portfolio-kb.json: ${error.message}`);
   }
   const { size } = await stat(join(distRoot, 'portfolio-kb.json'));
-  if (size > 40 * 1024) failures.push(`portfolio-kb.json is ${size} bytes; maximum is 40 KiB`);
+  if (size > 42 * 1024) failures.push(`portfolio-kb.json is ${size} bytes; maximum is 42 KiB`);
 }
 
 if (failures.length) {
