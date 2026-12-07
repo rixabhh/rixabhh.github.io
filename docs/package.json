@@ -7,12 +7,16 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro check && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "eval:rag": "node scripts/eval-rag.mjs",
+    "verify:seo": "node scripts/verify-build.mjs",
+    "test:summary": "node --test scripts/test-extractive-summarizer.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^3.6.2",
     "@astrojs/tailwind": "^5.1.4",
     "@calcom/embed-react": "latest",
+    "@huggingface/transformers": "^3.8.1",
     "@keystatic/astro": "latest",
     "@keystatic/core": "latest",
     "@microsoft/clarity": "^1.0.2",
@@ -29,6 +33,7 @@
     "@types/react-dom": "^18.3.7",
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "yaml": "^2.9.1"
   }
 }

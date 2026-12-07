@@ -16,5 +16,10 @@ export default defineConfig({
     }),
     isDevServer && keystatic(),
   ].filter(Boolean),
+  vite: {
+    worker: {
+      format: 'es',
+    },
+  },
   transitions: true,
 });

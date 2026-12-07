@@ -65,7 +65,7 @@
 .assistant-header p:last-child { margin: .35rem 0 0; color: var(--color-text-secondary); font-size: .78rem; }
 .assistant-header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: .5rem; }
 
-.assistant-close, .assistant-microphone, .assistant-autospeak, .assistant-send {
+.assistant-close, .assistant-send {
   display: inline-flex;
   min-width: 2.75rem;
   min-height: 2.75rem;
@@ -195,12 +195,9 @@
 }
 
 .assistant-composer input::placeholder { color: var(--color-text-tertiary); opacity: 1; }
-.assistant-controls, .assistant-voice-controls { display: flex; align-items: center; gap: .45rem; }
-.assistant-controls { justify-content: space-between; }
-.assistant-voice-controls button { min-height: 2.75rem; padding: .4rem .6rem; font-size: .75rem; }
+.assistant-controls { display: flex; align-items: center; justify-content: flex-end; gap: .45rem; }
 .assistant-send { min-width: 4.25rem; min-height: 2.75rem; padding: .4rem .85rem; background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
 .assistant-send:disabled { opacity: .5; cursor: not-allowed; }
-.assistant-privacy { margin: 0; color: var(--color-text-tertiary); font-size: .68rem; line-height: 1.4; }
 
 @media (max-width: 40rem) {
   .assistant-dialog[open] {

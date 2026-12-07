@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { retrieveChunks, synthesizeAnswer, type KBChunk } from '../lib/rag-retriever';
-import {
-  cancelSpeech,
-  createSpeechRecognition,
-  supportsSpeechRecognition,
-  speakText,
-  type SpeechRecognitionPort,
-} from '../lib/voice-io';
+import type {
+  ExtractiveSummary,
+  SummarySentence,
+} from '../lib/extractive-summarizer.mjs';
 
 interface Source {
   title: string;
@@ -26,13 +23,43 @@ interface ChatMessage {
   sources: Source[];
 }
 
-const starterQuestions = [
-  'Why hire Rishabh Singh?',
-  'What is he best at?',
-  'What has he built and shipped?',
-  'How technical is he as a PM?',
-  'What roles is he looking for right now?',
-];
+interface WorkerProgressMessage {
+  requestId: string;
+  type: 'progress';
+}
+
+interface WorkerResultMessage {
+  requestId: string;
+  type: 'result';
+  summary: string;
+  sentences: SummarySentence[];
+}
+
+interface WorkerErrorMessage {
+  requestId: string;
+  type: 'error';
+  error: string;
+}
+
+type SummaryWorkerMessage = WorkerProgressMessage | WorkerResultMessage | WorkerErrorMessage;
+
+interface PendingSummary {
+  resolve: (result: ExtractiveSummary) => void;
+  reject: (error: Error) => void;
+}
+
+interface WorkerSentence {
+  id: string;
+  chunkId: string;
+  text: string;
+}
+
+interface WorkerAnswer {
+  sentences: WorkerSentence[];
+  cached: boolean;
+}
+
+const assistantWorkerEndpoint = import.meta.env.PUBLIC_ASSISTANT_WORKER_URL?.trim();
 
 function isKnowledge(value: unknown): value is AssistantKnowledge {
   if (!value || typeof value !== 'object') return false;
@@ -51,23 +78,70 @@ function followUpFor(question: string): string {
   return 'How technical is he as a PM?';
 }
 
+function preparedResponseFor(
+  query: string,
+  responses: AssistantKnowledge['starterResponses'],
+): AssistantKnowledge['starterResponses'][string] | undefined {
+  const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const normalizedQuery = normalize(query);
+  const exact = Object.entries(responses).find(([question]) => normalize(question) === normalizedQuery);
+  if (exact) return exact[1];
+
+  const aliases: Array<{ pattern: RegExp; question: string }> = [
+    { pattern: /\bwhy\b.*\bhire\b/i, question: 'Why hire Rishabh Singh?' },
+    { pattern: /\b(?:best at|strengths?)\b/i, question: 'What is he best at?' },
+    { pattern: /\b(?:built|shipped|launched)\b/i, question: 'What has he built and shipped?' },
+    { pattern: /\btechnical\b/i, question: 'How technical is he as a PM?' },
+    { pattern: /\b(?:roles?|looking for|available|open to|seeking)\b/i, question: 'What roles is he looking for right now?' },
+  ];
+  const alias = aliases.find(({ pattern }) => pattern.test(query));
+  return alias ? responses[alias.question] : undefined;
+}
+
+function isWorkerAnswer(value: unknown, matches: KBChunk[]): value is WorkerAnswer {
+  if (!value || typeof value !== 'object') return false;
+  const data = value as Partial<WorkerAnswer>;
+  if (typeof data.cached !== 'boolean' || !Array.isArray(data.sentences) || data.sentences.length > 3) return false;
+
+  return data.sentences.every((sentence) => {
+    if (!sentence || typeof sentence !== 'object') return false;
+    const chunk = matches.find(({ id }) => id === sentence.chunkId);
+    if (!chunk || typeof sentence.text !== 'string' || typeof sentence.id !== 'string') return false;
+    const normalizedContent = chunk.content.replace(/\s+/g, ' ');
+    const normalizedSentence = sentence.text.replace(/\s+/g, ' ').trim();
+    return sentence.id.startsWith(`${chunk.id}::`)
+      && normalizedSentence.length > 0
+      && normalizedContent.includes(normalizedSentence);
+  });
+}
+
+async function requestWorkerAnswer(query: string, matches: KBChunk[]): Promise<WorkerAnswer> {
+  if (!assistantWorkerEndpoint) throw new Error('The portfolio Worker is not configured.');
+  const response = await fetch(assistantWorkerEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question: query, chunkIds: matches.map(({ id }) => id) }),
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) throw new Error(`Portfolio Worker request failed: ${response.status}`);
+  const data: unknown = await response.json();
+  if (!isWorkerAnswer(data, matches)) throw new Error('Portfolio Worker returned invalid evidence.');
+  return data;
+}
+
 export default function PortfolioAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [knowledge, setKnowledge] = useState<AssistantKnowledge | null>(null);
   const [knowledgeError, setKnowledgeError] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
-  const [autoSpeak, setAutoSpeak] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const [voiceError, setVoiceError] = useState('');
   const [statusText, setStatusText] = useState('');
-  const [hasSpeechRecognition, setHasSpeechRecognition] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const recognitionRef = useRef<SpeechRecognitionPort | null>(null);
+  const summarizerWorkerRef = useRef<Worker | null>(null);
+  const pendingSummariesRef = useRef(new Map<string, PendingSummary>());
   const sequenceRef = useRef(0);
 
   useEffect(() => {
-    setHasSpeechRecognition(supportsSpeechRecognition());
     let active = true;
     fetch('/portfolio-kb.json')
       .then(async (response) => {
@@ -90,15 +164,51 @@ export default function PortfolioAssistant() {
     if (isOpen && dialog && !dialog.open) dialog.showModal();
   }, [isOpen]);
 
-  const stopVoice = () => {
-    cancelSpeech();
-    recognitionRef.current?.abort();
-    recognitionRef.current = null;
-    setIsListening(false);
-  };
+  useEffect(() => () => {
+    summarizerWorkerRef.current?.terminate();
+    summarizerWorkerRef.current = null;
+    for (const pending of pendingSummariesRef.current.values()) {
+      pending.reject(new Error('The assistant was closed.'));
+    }
+    pendingSummariesRef.current.clear();
+  }, []);
+
+  const requestSummary = (query: string, retrievedChunks: string[]): Promise<ExtractiveSummary> => new Promise((resolve, reject) => {
+    let worker = summarizerWorkerRef.current;
+    if (!worker) {
+      worker = new Worker(new URL('../lib/extractive-summarizer.worker.ts', import.meta.url), {
+        type: 'module',
+      });
+      worker.onmessage = (event: MessageEvent<SummaryWorkerMessage>) => {
+        const message = event.data;
+        const pending = pendingSummariesRef.current.get(message.requestId);
+        if (!pending) return;
+        if (message.type === 'progress') return;
+
+        pendingSummariesRef.current.delete(message.requestId);
+        if (message.type === 'error') {
+          pending.reject(new Error(message.error));
+        } else {
+          pending.resolve({ summary: message.summary, sentences: message.sentences });
+        }
+      };
+      worker.onerror = (event) => {
+        event.preventDefault();
+        const error = new Error('The on-device summarizer could not start.');
+        for (const pending of pendingSummariesRef.current.values()) pending.reject(error);
+        pendingSummariesRef.current.clear();
+        worker?.terminate();
+        summarizerWorkerRef.current = null;
+      };
+      summarizerWorkerRef.current = worker;
+    }
+
+    const requestId = `summary-${++sequenceRef.current}`;
+    pendingSummariesRef.current.set(requestId, { resolve, reject });
+    worker.postMessage({ requestId, query, retrievedChunks, config: { topK: 2 } });
+  });
 
   const closeAssistant = () => {
-    stopVoice();
     const dialog = dialogRef.current;
     if (dialog?.open) dialog.close();
     setIsOpen(false);
@@ -107,18 +217,17 @@ export default function PortfolioAssistant() {
   const submitQuestion = (question: string) => {
     const query = question.trim();
     if (!query || !knowledge) return;
-    cancelSpeech();
-    setVoiceError('');
     const matches = retrieveChunks(query, knowledge.chunks);
-    const prepared = knowledge.starterResponses[query];
+    const prepared = preparedResponseFor(query, knowledge.starterResponses);
     const answer = prepared?.answer ?? synthesizeAnswer(matches, query);
     const sources = prepared?.sources ?? [...new Map(matches.map((chunk) => [
       chunk.url,
       { title: chunk.title, url: chunk.url, company: chunk.company },
     ])).values()];
-    const answerId = `assistant-${++sequenceRef.current}`;
+    const messageSequence = ++sequenceRef.current;
+    const answerId = `assistant-${messageSequence}`;
     const userMessage: ChatMessage = {
-      id: `user-${sequenceRef.current}`,
+      id: `user-${messageSequence}`,
       role: 'user',
       content: query,
       sources: [],
@@ -131,36 +240,61 @@ export default function PortfolioAssistant() {
     };
     setMessages((current) => [...current, userMessage, assistantMessage]);
     setDraft('');
-    setStatusText('Answer ready');
-    if (autoSpeak) speakText(answer);
-  };
+    setStatusText(matches.length && !prepared
+      ? assistantWorkerEndpoint ? 'Checking published portfolio details' : 'Preparing an answer'
+      : 'Answer ready');
 
-  const startVoice = () => {
-    stopVoice();
-    setVoiceError('');
-    const recognition = createSpeechRecognition({
-      onTranscript: setDraft,
-      onFinal: submitQuestion,
-      onError: setVoiceError,
-      onEnd: () => setIsListening(false),
-    });
-    if (!recognition) {
-      setHasSpeechRecognition(false);
-      return;
-    }
-    recognitionRef.current = recognition;
-    setIsListening(true);
-    try {
-      recognition.start();
-    } catch (error) {
-      console.error('Voice input could not be started.', error);
-      setVoiceError('Voice input could not start. You can type instead.');
-      setIsListening(false);
+    if (matches.length && !prepared) {
+      const applyAnswer = (summary: string, citedSources: Source[]) => {
+        if (summary) {
+          setMessages((current) => current.map((message) => (
+            message.id === answerId
+              ? { ...message, content: summary, sources: citedSources }
+              : message
+          )));
+        }
+        setStatusText('Answer ready');
+      };
+
+      const useLocalSummary = () => requestSummary(query, matches.map((chunk) => chunk.content))
+        .then((result) => {
+          const citedSources = [...new Set(result.sentences.map(({ chunkIndex }) => chunkIndex))]
+            .map((chunkIndex) => matches[chunkIndex])
+            .filter((chunk): chunk is KBChunk => Boolean(chunk))
+            .map((chunk) => ({ title: chunk.title, url: chunk.url, company: chunk.company }));
+          applyAnswer(result.summary, citedSources);
+        })
+        .catch((error: unknown) => {
+          console.error('On-device portfolio summarization failed; keeping the source summary.', error);
+          setStatusText('Using the portfolio summary');
+        });
+
+      if (assistantWorkerEndpoint) {
+        requestWorkerAnswer(query, matches)
+          .then((result) => {
+            if (!result.sentences.length) return useLocalSummary();
+            const sourcesByUrl = new Map<string, Source>();
+            for (const { chunkId } of result.sentences) {
+              const chunk = matches.find(({ id }) => id === chunkId);
+              if (chunk && !sourcesByUrl.has(chunk.url)) {
+                sourcesByUrl.set(chunk.url, { title: chunk.title, url: chunk.url, company: chunk.company });
+              }
+            }
+            const citedSources = [...sourcesByUrl.values()];
+            applyAnswer(result.sentences.map(({ text }) => text).join(' '), citedSources);
+          })
+          .catch((error: unknown) => {
+            console.error('Cloudflare portfolio answer failed; using local extraction.', error);
+            setStatusText('Using the portfolio summary');
+            return useLocalSummary();
+          });
+      } else {
+        void useLocalSummary();
+      }
     }
   };
 
   const handleClose = () => {
-    stopVoice();
     setIsOpen(false);
   };
 
@@ -170,13 +304,13 @@ export default function PortfolioAssistant() {
         type="button"
         className="assistant-launcher"
         onClick={() => setIsOpen(true)}
-        aria-label="Ask AI about Rishabh"
+        aria-label="Ask about Rishabh"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 11l5.6-2L12 3.5Z" />
-          <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z" />
+          <path d="M8 11h8M8 14h5" />
         </svg>
-        <span>Ask AI about Rishabh</span>
+        <span>Ask about Rishabh</span>
       </button>
 
       {isOpen && (
@@ -190,8 +324,12 @@ export default function PortfolioAssistant() {
           <header className="assistant-header">
             <div>
               <p className="assistant-eyebrow">Portfolio assistant</p>
-              <h1 id="assistant-title">Ask AI about Rishabh</h1>
-              <p id="assistant-description">Answers are grounded in published portfolio content.</p>
+              <h1 id="assistant-title">Ask about Rishabh</h1>
+              <p id="assistant-description">
+                {assistantWorkerEndpoint
+                  ? 'Some questions are processed by Cloudflare; avoid sharing private information.'
+                  : 'Answers are grounded in published portfolio content.'}
+              </p>
             </div>
             <div className="assistant-header-actions">
               <button type="button" className="assistant-close" onClick={closeAssistant} aria-label="Close assistant">
@@ -212,7 +350,7 @@ export default function PortfolioAssistant() {
             {messages.length === 0 && knowledge && (
               <div className="assistant-starters">
                 <p>What would you like to know?</p>
-                {starterQuestions.map((question) => (
+                {Object.keys(knowledge.starterResponses).map((question) => (
                   <button type="button" key={question} onClick={() => submitQuestion(question)}>
                     <span>{question}</span>
                     <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -265,47 +403,16 @@ export default function PortfolioAssistant() {
               id="assistant-question"
               type="text"
               value={draft}
-              onChange={(event) => {
-                cancelSpeech();
-                setDraft(event.currentTarget.value);
-              }}
+              onChange={(event) => setDraft(event.currentTarget.value)}
               placeholder="Type a question…"
               autoComplete="off"
               autoFocus
             />
             <div className="assistant-controls">
-              <div className="assistant-voice-controls">
-                {hasSpeechRecognition && (
-                  <button
-                    type="button"
-                    className="assistant-microphone"
-                    onClick={startVoice}
-                    aria-label={isListening ? 'Listening; click to restart voice input' : 'Ask using your voice'}
-                    aria-pressed={isListening}
-                  >
-                    {isListening ? 'Listening…' : 'Use voice'}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="assistant-autospeak"
-                  onClick={() => {
-                    if (autoSpeak) cancelSpeech();
-                    setAutoSpeak((enabled) => !enabled);
-                  }}
-                  aria-pressed={autoSpeak}
-                >
-                  Auto-speak {autoSpeak ? 'On' : 'Off'}
-                </button>
-              </div>
               <button type="submit" className="assistant-send" disabled={!knowledge || !draft.trim()}>
                 Send
               </button>
             </div>
-            {voiceError && <p className="assistant-error" role="status">{voiceError}</p>}
-            <p className="assistant-privacy">
-              Voice input uses your browser’s speech service; processing varies by browser. No microphone is used until you choose voice input.
-            </p>
           </form>
         </dialog>
       )}

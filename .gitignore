@@ -1,3 +1,8 @@
 /content.md
 .mimocode/
 docs/.env.local
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/

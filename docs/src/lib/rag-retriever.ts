@@ -12,7 +12,7 @@ export interface KBChunk {
   impact?: string;
   keywords: string[];
   content: string;
-  voiceSummary: string;
+  shortSummary: string;
 }
 
 const stopWords = new Set([
@@ -20,6 +20,8 @@ const stopWords = new Set([
   'his', 'how', 'i', 'in', 'is', 'it', 'me', 'of', 'on', 'or', 'the', 'tell', 'to',
   'was', 'what', 'when', 'where', 'which', 'who', 'with',
 ]);
+
+const firstPersonPattern = /\b(?:I|me|my|mine|we|us|our|ours|we're|we've|we'd|we'll)\b/i;
 
 const intents = [
   { words: ['hire', 'why', 'impact', 'fit'], terms: ['outcome', 'ownership', 'roadmap', 'delivery'], categories: ['bio', 'work'] },
@@ -57,13 +59,16 @@ const tokenize = (value: string) =>
     .trim()
     .split(/\s+/)
     .map(normalizeToken)
-    .filter((word) => word && !stopWords.has(word));
+    .filter((word) => word.length > 1 && !stopWords.has(word));
 
 function splitSentences(value: string): string[] {
-  return value
+  const protectedEmails = value.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, (email) =>
+    email.replace(/\./g, '\uE000'),
+  );
+  return protectedEmails
     .replace(/\bB\.Tech\b/gi, 'B-Tech')
     .match(/[^.!?]+[.!?]?/g)
-    ?.map((sentence) => sentence.replace(/\bB-Tech\b/gi, 'B.Tech').trim())
+    ?.map((sentence) => sentence.replace(/\bB-Tech\b/gi, 'B.Tech').replace(/\uE000/g, '.').trim())
     .filter(Boolean) ?? [];
 }
 
@@ -122,24 +127,44 @@ export function retrieveChunks(query: string, chunks: KBChunk[], limit = 2): KBC
   const normalizedQuery = queryTokens.join(' ');
   const asksAboutDates = /\b(when|how long|what period|which year)\b/i.test(query);
   const asksAboutEducation = /\b(education|degree|university|college|study|studies)\b/i.test(query);
-  const asksAboutAvailability = /\b(looking for|open to|available|availability|current roles)\b/i.test(query);
+  const asksAboutAvailability = /\b(looking for|open to|available|availability|current roles|contact|email)\b/i.test(query);
+  const asksAboutLocation = /\b(?:where\s+(?:is\s+)?(?:he|rishabh)(?:\s+is)?\s+(?:from|based)|location|city|country)\b/i.test(query);
   const exactCompanyChunks = chunks.filter(({ category, company }) =>
     category === 'work' && company && tokenize(company).some((term) => queryTokens.includes(term)),
   );
   const shopifyWork = queryTokens.includes('shopify')
     ? chunks.filter((chunk) => chunk.category === 'work' && tokenize(chunk.content).includes('shopify'))
     : [];
+  const asksAboutOutcomes = /\b(?:impact|outcome|result|results|metric|metrics|csat|automated|percentage|percent|how many|how much)\b/i.test(query);
+  const outcomeChunks = chunks.filter((chunk) => (
+    chunk.category === 'work'
+    && chunk.section?.toLowerCase() === 'outcome'
+    && (!exactCompanyChunks.length || exactCompanyChunks.some(({ url }) => url === chunk.url))
+  ));
   const candidates = asksAboutEducation
     ? chunks.filter((chunk) => chunk.category === 'bio' && /education/i.test(chunk.title))
+    : asksAboutLocation
+      ? chunks.filter((chunk) => chunk.category === 'bio' && /about/i.test(chunk.title))
     : asksAboutAvailability
       ? chunks.filter((chunk) => chunk.category === 'contact')
       : shopifyWork.length
       ? shopifyWork
+      : asksAboutOutcomes && outcomeChunks.length
+        ? outcomeChunks
       : asksAboutDates && exactCompanyChunks.length
         ? exactCompanyChunks
         : exactCompanyChunks.length
           ? exactCompanyChunks
           : chunks;
+  const evidenceTerms = [...terms.keys()].filter((term) => !['rishabh', 'singh'].includes(term));
+  const hasIndexedEvidence = candidates.some((chunk) => tokenize([
+    chunk.title, chunk.section ?? '', chunk.company ?? '', chunk.role ?? '', chunk.period ?? '',
+    ...chunk.keywords, chunk.impact ?? '', chunk.content,
+  ].join(' ')).some((term) => evidenceTerms.includes(term)));
+  const asksOnlyForPortfolioOwner = queryTokens.length > 0
+    && queryTokens.every((term) => ['rishabh', 'singh'].includes(term));
+  if (!hasIndexedEvidence && !asksOnlyForPortfolioOwner) return [];
+
   const frequencies = new Map<string, number>();
   for (const chunk of chunks) {
     const documentTerms = new Set(tokenize([
@@ -180,7 +205,7 @@ export function retrieveChunks(query: string, chunks: KBChunk[], limit = 2): KBC
 
 export function synthesizeAnswer(chunks: KBChunk[], query = ''): string {
   if (!chunks.length) {
-    return 'I do not have that detail in the published portfolio. You can contact Rishabh at pro.rishabhsingh@gmail.com.';
+    return 'That detail is not included in the published portfolio. Try asking about Rishabh’s experience, shipped work, skills, or availability.';
   }
 
   const asksAboutDates = /\b(when|how long|what period|which year)\b/i.test(query);
@@ -202,14 +227,17 @@ export function synthesizeAnswer(chunks: KBChunk[], query = ''): string {
         score: sentence.split(/\s+/).length < 4
           ? 0
           : [...terms.keys()].reduce((score, term) => score + countTerm(sentence, term), 0),
-      })).sort((a, b) => b.score - a.score || a.index - b.index);
+      })).filter(({ sentence }) => !firstPersonPattern.test(sentence))
+        .sort((a, b) => b.score - a.score || a.index - b.index);
       const bestMatch = scoredSentences[0];
-      let firstSentence = chunk.voiceSummary.match(/[^.!?]+[.!?]/)?.[0]?.trim() ?? chunk.voiceSummary.trim();
+      let firstSentence = splitSentences(chunk.shortSummary)
+        .find((sentence) => !firstPersonPattern.test(sentence)) ?? '';
       if (bestMatch && bestMatch.score > 0) {
         firstSentence = sentences[bestMatch.index];
       } else if (terms.has('shopify') && chunk.content.includes('Shopify.')) {
-        firstSentence = `Shopify integration: ${sentences.find((sentence) => sentence.startsWith('Owned the app integration lifecycle')) ?? chunk.voiceSummary}`;
+        firstSentence = `Shopify integration: ${sentences.find((sentence) => sentence.startsWith('Owned the app integration lifecycle')) ?? chunk.shortSummary}`;
       }
+      if (!firstSentence) return '';
       if (!/[.!?]$/.test(firstSentence)) firstSentence += '.';
       const hasTitle = firstSentence.toLowerCase().includes(chunk.title.toLowerCase());
       const shouldNameSource = !terms.has('shopify')
@@ -218,5 +246,7 @@ export function synthesizeAnswer(chunks: KBChunk[], query = ''): string {
     })
     .filter(Boolean);
 
-  return summaries.join(' ');
+  return summaries.length
+    ? summaries.join(' ')
+    : 'That detail is not included in the published portfolio. Try asking about Rishabh’s experience, shipped work, skills, or availability.';
 }

@@ -35,6 +35,14 @@ jobs:
         run: npm ci
         working-directory: docs
 
+      - name: Test extractive summarizer
+        run: npm run test:summary
+        working-directory: docs
+
+      - name: Evaluate RAG retrieval
+        run: npm run eval:rag
+        working-directory: docs
+
       - name: Build site
         run: npm run build
         working-directory: docs
@@ -46,6 +54,18 @@ jobs:
           PUBLIC_WEB3FORMS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_KEY }}
           PUBLIC_UMAMI_WEBSITE_ID: ${{ secrets.PUBLIC_UMAMI_WEBSITE_ID }}
           PUBLIC_CAL_USERNAME: ${{ secrets.PUBLIC_CAL_USERNAME }}
+          PUBLIC_ASSISTANT_WORKER_URL: ${{ vars.PUBLIC_ASSISTANT_WORKER_URL }}
+
+      - name: Verify SEO and published knowledge base
+        run: npm run verify:seo
+        working-directory: docs
+
+      - name: Check built HTML links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments --root-dir ${{ github.workspace }}/docs/dist '**/*.html'
+          workingDirectory: docs/dist
+          fail: true
 
       - uses: actions/configure-pages@v5
 

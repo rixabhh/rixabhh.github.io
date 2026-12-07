@@ -1,0 +1,137 @@
+{
+  "minimumRecallAt3": 0.9,
+  "cases": [
+    {
+      "query": "How did CSAT change after the Amkette support rollout?",
+      "expectedChunkIds": ["work-ai-powered-customer-support-platform-outcome-1"],
+      "requiredFacts": ["CSAT rose from below 60% to above 80%"]
+    },
+    {
+      "query": "Which messaging channels were integrated for EvoFox support?",
+      "expectedChunkIds": ["work-ai-powered-customer-support-platform-what-rolled-out-1"],
+      "requiredFacts": ["WhatsApp", "Facebook Messenger", "Instagram"]
+    },
+    {
+      "query": "What did the production mobile task workflow replace?",
+      "expectedChunkIds": ["work-mobile-tasks-for-repair-and-logistics-outcome-1-2"],
+      "requiredFacts": ["spreadsheet tracking", "paper handoffs"]
+    },
+    {
+      "query": "How many L1 support queries did the WhatsApp bot automate?",
+      "expectedChunkIds": ["work-whatsapp-sales-discovery-bot-outcome-1-2"],
+      "requiredFacts": ["40% of L1 support queries automated"]
+    },
+    {
+      "query": "What did the WhatsApp bot store in Zoho CRM for sales follow-up?",
+      "expectedChunkIds": ["work-whatsapp-sales-discovery-bot-product-decision-1"],
+      "requiredFacts": ["context in the CRM", "without asking the same questions again"]
+    },
+    {
+      "query": "Why did the AI lead scoring workflow run in the background?",
+      "expectedChunkIds": ["work-ai-lead-scoring-product-decision-1"],
+      "requiredFacts": ["worked from a queue", "without adding wait time to the seller's signup flow"]
+    },
+    {
+      "query": "Which identifiers did the EshopBox CRM attribution work standardize across systems?",
+      "expectedChunkIds": ["work-crm-attribution-and-identity-resolution-product-decision-1"],
+      "requiredFacts": ["same identifiers across systems"]
+    },
+    {
+      "query": "What does the EshopBox kiosk flow help sellers do?",
+      "expectedChunkIds": ["work-seller-lead-capture-kiosk-product-decision-1"],
+      "requiredFacts": ["contact information", "basic seller context"]
+    },
+    {
+      "query": "What technologies power the Flick desktop writing assistant?",
+      "expectedChunkIds": ["project-flick-details-1"],
+      "requiredFacts": ["Rust", "Tauri", "Svelte"]
+    },
+    {
+      "query": "How does Flick avoid unsafe text insertion?",
+      "expectedChunkIds": ["work-flick-product-decisions-1"],
+      "requiredFacts": ["refuses to paste into an uncertain or changed target"]
+    },
+    {
+      "query": "What does Toolzi do with files?",
+      "expectedChunkIds": ["project-toolzi-overview-1"],
+      "requiredFacts": ["40+ tools", "process files in the browser"]
+    },
+    {
+      "query": "Does Toolzi upload files to a server?",
+      "expectedChunkIds": ["project-toolzi-overview-1"],
+      "requiredFacts": ["no uploads or sign-up"]
+    },
+    {
+      "query": "How does Rishabh evaluate LLM outputs?",
+      "expectedChunkIds": ["skills-ai-products-and-evaluation-ai-products-and-evaluation-1"],
+      "requiredFacts": ["labeled test sets", "scoring rubrics", "LLM-as-judge"]
+    },
+    {
+      "query": "What does he know about RAG and embeddings?",
+      "expectedChunkIds": ["skills-ai-products-and-evaluation-ai-products-and-evaluation-1"],
+      "requiredFacts": ["RAG", "embeddings", "vector search"]
+    },
+    {
+      "query": "What is Rishabh's email address?",
+      "expectedChunkIds": ["contact-contact-and-availability-availability-1"],
+      "requiredFacts": ["pro.rishabhsingh@gmail.com"]
+    },
+    {
+      "query": "Which product roles is Rishabh open to?",
+      "expectedChunkIds": ["contact-contact-and-availability-availability-1"],
+      "requiredFacts": ["associate, technical, and AI product management roles"]
+    },
+    {
+      "query": "Where is Rishabh studying and what degree is he pursuing?",
+      "expectedChunkIds": ["bio-education-education-1"],
+      "requiredFacts": ["B.Tech in Computer Science", "Shobhit Institute"]
+    },
+    {
+      "query": "Why hire Rishabh Singh?",
+      "expectedChunkIds": ["bio-about-rishabh-singh-profile-1"],
+      "requiredFacts": ["own the roadmap", "through launch"]
+    },
+    {
+      "query": "What is Rishabh's favorite food?",
+      "expectedChunkIds": [],
+      "requiredFacts": [],
+      "expectNoResults": true
+    },
+    {
+      "query": "What is Rishabh's home address?",
+      "expectedChunkIds": [],
+      "requiredFacts": [],
+      "expectNoResults": true
+    }
+  ],
+  "answerCases": [
+    {
+      "query": "Why hire Rishabh Singh?",
+      "requiredFacts": ["from requirements through rollout", "CSAT rose from below 60% to above 80%", "automated 40% of first-line support queries"]
+    },
+    {
+      "query": "What is he best at?",
+      "requiredFacts": ["AI product evaluation", "labeled test sets", "paper handoffs", "Meta", "Shopify", "Zoho CRM"]
+    },
+    {
+      "query": "What has he built and shipped?",
+      "requiredFacts": ["AI-powered customer support platform", "mobile Tasks workflow", "automated 40% of first-line support queries", "Rust", "Tauri", "Svelte"]
+    },
+    {
+      "query": "How technical is he as a PM?",
+      "requiredFacts": ["API contracts", "webhooks", "state machines", "Rust", "RAG", "LLM-as-judge"]
+    },
+    {
+      "query": "What roles is he looking for right now?",
+      "requiredFacts": ["Associate Product Manager and Product Manager roles", "B2B SaaS", "internationally"]
+    },
+    {
+      "query": "What measurable impact did he deliver at Amkette?",
+      "requiredFacts": ["CSAT rose from below 60% to above 80%"]
+    },
+    {
+      "query": "Where he is from?",
+      "requiredFacts": ["Delhi, India"]
+    }
+  ]
+}

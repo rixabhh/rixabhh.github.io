@@ -1,0 +1,19 @@
+name = "rixabhh-portfolio-assistant"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "STATE"
+class_name = "PortfolioAssistantState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PortfolioAssistantState"]
+
+[vars]
+SITE_ORIGIN = "https://rixabhh.github.io"
+KB_URL = "https://rixabhh.github.io/portfolio-kb.json"
