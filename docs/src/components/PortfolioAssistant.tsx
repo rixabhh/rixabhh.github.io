@@ -88,6 +88,7 @@ function preparedResponseFor(
   if (exact) return exact[1];
 
   const aliases: Array<{ pattern: RegExp; question: string }> = [
+    { pattern: /\bwhat\s+(?:does|is)\s+(?:he|rishabh)\s+do\b|\bwhat\s+he\s+does\b|\bwhat\s+is\s+his\s+role\b/i, question: 'What does Rishabh do?' },
     { pattern: /\bwhy\b.*\bhire\b/i, question: 'Why hire Rishabh Singh?' },
     { pattern: /\b(?:best at|strengths?)\b/i, question: 'What is he best at?' },
     { pattern: /\b(?:built|shipped|launched)\b/i, question: 'What has he built and shipped?' },
@@ -137,6 +138,7 @@ export default function PortfolioAssistant() {
   const [draft, setDraft] = useState('');
   const [statusText, setStatusText] = useState('');
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const conversationRef = useRef<HTMLDivElement>(null);
   const summarizerWorkerRef = useRef<Worker | null>(null);
   const pendingSummariesRef = useRef(new Map<string, PendingSummary>());
   const sequenceRef = useRef(0);
@@ -163,6 +165,11 @@ export default function PortfolioAssistant() {
     const dialog = dialogRef.current;
     if (isOpen && dialog && !dialog.open) dialog.showModal();
   }, [isOpen]);
+
+  useEffect(() => {
+    const conversation = conversationRef.current;
+    if (conversation) conversation.scrollTop = conversation.scrollHeight;
+  }, [messages, statusText]);
 
   useEffect(() => () => {
     summarizerWorkerRef.current?.terminate();
@@ -325,11 +332,7 @@ export default function PortfolioAssistant() {
             <div>
               <p className="assistant-eyebrow">Portfolio assistant</p>
               <h1 id="assistant-title">Ask about Rishabh</h1>
-              <p id="assistant-description">
-                {assistantWorkerEndpoint
-                  ? 'Some questions are processed by Cloudflare; avoid sharing private information.'
-                  : 'Answers are grounded in published portfolio content.'}
-              </p>
+              <p id="assistant-description">Answers are grounded in published portfolio content.</p>
             </div>
             <div className="assistant-header-actions">
               <button type="button" className="assistant-close" onClick={closeAssistant} aria-label="Close assistant">
@@ -340,7 +343,7 @@ export default function PortfolioAssistant() {
             </div>
           </header>
 
-          <div className="assistant-conversation">
+          <div ref={conversationRef} className="assistant-conversation">
             {knowledgeError && (
               <p className="assistant-error" role="status">
                 Portfolio details could not load. Please reload the page or <a href="/contact/">contact Rishabh</a>.
@@ -386,8 +389,11 @@ export default function PortfolioAssistant() {
                 <a href="/contact/">Contact or book a call</a>
               </div>
             )}
+            {statusText && statusText !== 'Answer ready' && (
+              <p className="assistant-progress" role="status" aria-live="polite">{statusText}</p>
+            )}
             <span className="assistant-live-status" role="status" aria-live="polite">
-              {statusText}
+              {statusText === 'Answer ready' ? statusText : ''}
             </span>
           </div>
 

@@ -6,6 +6,15 @@ export interface RecruiterAnswer {
 
 export const recruiterAnswers: RecruiterAnswer[] = [
   {
+    query: 'What does Rishabh do?',
+    answer: 'Rishabh is an Associate Product Manager & Analyst at Amkette (EvoFox). He owns the roadmap for an AI-powered support and operations platform, taking features from requirements and prototypes through launch. His work includes AI ticket triage, Meta messaging, Shopify integrations, and mobile Tasks for repair and logistics.',
+    sources: [
+      { url: '/#hello' },
+      { url: '/work/cx-platform/' },
+      { url: '/work/mobile-tasks/' },
+    ],
+  },
+  {
     query: 'Why hire Rishabh Singh?',
     answer: 'Rishabh takes product work from requirements through rollout and ties delivery to outcomes. At Amkette (EvoFox), he owned the AI support platform roadmap; after rollout, CSAT rose from below 60% to above 80%. At EshopBox, his WhatsApp workflow automated 40% of first-line support queries.',
     sources: [
