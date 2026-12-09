@@ -118,7 +118,7 @@ I also offer portfolio reviews, job-search guidance, and mock interviews for stu
     linkedin: 'https://www.linkedin.com/in/rishabbh/',
     x: 'https://x.com/rixabhh',
     github: 'https://github.com/rixabhh',
-    resume: 'https://drive.google.com/file/d/1BkGt-pKW2ul_CN8VJvTmEt4ZycwVoEkV/view',
+    resume: 'https://drive.google.com/file/d/1ZvMGnkjhFGcPoe7IJmHbj8NHi1t6ANlO/view?usp=sharing',
     booking: 'https://cal.com/rixabhh/connect',
   },
 } as const;
